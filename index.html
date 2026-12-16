@@ -32,8 +32,10 @@
                 </span>
                 <button type="button" id="btn-cycle-theme" class="btn btn-ghost btn-xs" title="Ganti Tema Aurora">🎨
                     Tema</button>
-                <a href="data.html#schedule" class="btn btn-ghost btn-xs">📅 Janjian</a>
-                <a href="data.html" class="btn btn-primary btn-xs">📊 Dashboard</a>
+                <div id="topbar-auth-links" class="hidden" style="display:flex; align-items:center; gap:8px;">
+                    <a href="data.html#schedule" class="btn btn-ghost btn-xs">📅 Janjian</a>
+                    <a href="data.html" class="btn btn-primary btn-xs">📊 Dashboard</a>
+                </div>
             </div>
         </header>
 
@@ -104,7 +106,7 @@
                         style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
                         <span style="font-size:0.8rem; font-weight:700; color:#ddd6fe;">📅 Spotlight Janjian
                             Terdekat</span>
-                        <a href="data.html#schedule"
+                        <a href="data.html#schedule" id="spotlight-schedule-link" class="hidden"
                             style="font-size:0.78rem; color:#6ee7b7; text-decoration:none; font-weight:700;">Atur Jadwal
                             →</a>
                     </div>
@@ -147,10 +149,8 @@
                     </form>
 
                     <div
-                        style="margin-top:20px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-                        <span class="text-muted" style="font-size:0.8rem;">Hanya ingin cek statistik &amp;
-                            jadwal?</span>
-                        <!-- <a href="data.html" class="btn btn-ghost btn-sm">Buka Dashboard →</a> -->
+                        style="margin-top:20px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.1); text-align:center;">
+                        <span class="text-muted" style="font-size:0.8rem;">🔒 Login dengan username &amp; password untuk mengakses input tabungan, jadwal janjian, dan dashboard.</span>
                     </div>
                 </div>
 
@@ -270,6 +270,8 @@
         const depositNoteInput = document.getElementById('deposit-note');
         const greetingUser = document.getElementById('greeting-user');
         const impactPreview = document.getElementById('impact-preview');
+        const topbarAuthLinks = document.getElementById('topbar-auth-links');
+        const spotlightScheduleLink = document.getElementById('spotlight-schedule-link');
 
         const btnLogin = document.getElementById('btn-login');
         const loginLoading = document.getElementById('login-loading');
@@ -368,7 +370,9 @@
             // Spotlight schedule
             const spot = document.getElementById('hero-schedule-spotlight');
             if (!a.nextEvent) {
-                spot.innerHTML = `Belum ada jadwal janjian terdekat. Setelah masuk, yuk rencanakan kegiatan seru bersama di <a href="data.html#schedule" style="color:#a78bfa;">Jadwal Janjian</a>!`;
+                spot.innerHTML = getSessionUser()
+                    ? `Belum ada jadwal janjian terdekat. Yuk rencanakan kegiatan seru bersama di <a href="data.html#schedule" style="color:#a78bfa;">Jadwal Janjian</a>!`
+                    : `Belum ada jadwal janjian terdekat. Login terlebih dahulu untuk membuat dan mengelola jadwal janjian bersama.`;
             } else {
                 const ev = a.nextEvent;
                 const cat = CATEGORY_META[ev.category] || CATEGORY_META.lainnya;
@@ -469,12 +473,18 @@
         function enterNabungView(username) {
             loginSection.classList.add('hidden');
             nabungSection.classList.remove('hidden');
+            topbarAuthLinks?.classList.remove('hidden');
+            spotlightScheduleLink?.classList.remove('hidden');
             inputNama.value = username;
             greetingUser.textContent = username;
             inputTanggal.value = todayISO();
             setTimeGreeting();
             populateScheduleOptions();
             updateImpactPreview();
+            if (latestAnalytics) {
+                const cached = getCachedSavings();
+                renderHeroPulse(cached.rows || [], document.getElementById('portal-sync-pill')?.classList.contains('status-online') ? 'online' : 'cache');
+            }
         }
 
         // Password toggle
@@ -521,8 +531,12 @@
             clearSessionUser();
             nabungSection.classList.add('hidden');
             loginSection.classList.remove('hidden');
+            topbarAuthLinks?.classList.add('hidden');
+            spotlightScheduleLink?.classList.add('hidden');
             document.getElementById('password').value = '';
             setTimeGreeting();
+            const cached = getCachedSavings();
+            renderHeroPulse(cached.rows || [], document.getElementById('portal-sync-pill')?.classList.contains('status-online') ? 'online' : 'cache');
             showToast('Berhasil keluar. Silakan login kembali.', 'info');
         });
 

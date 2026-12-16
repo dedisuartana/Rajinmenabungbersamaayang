@@ -12,6 +12,7 @@ import {
     formatMonthLabel,
     normalizeSavingsRows,
     getSessionUser,
+    clearSessionUser,
     getSchedules,
     saveSchedules,
     getGoals,
@@ -1502,9 +1503,18 @@ function bindEvents() {
             if (e.target === bd) bd.classList.add('hidden');
         });
     });
+
+    document.getElementById('btn-dash-logout')?.addEventListener('click', () => {
+        clearSessionUser();
+        window.location.replace('index.html');
+    });
 }
 
 function init() {
+    if (!getSessionUser()) {
+        window.location.replace('index.html');
+        return;
+    }
     const hash = window.location.hash.replace('#', '');
     if (['overview', 'schedule', 'history', 'settings'].includes(hash)) {
         state.activeTab = hash;
