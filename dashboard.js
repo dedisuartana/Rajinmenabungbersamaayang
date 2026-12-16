@@ -1,4 +1,5 @@
-import {
+(function () {
+const {
     SCRIPT_URL,
     CATEGORY_META,
     DEMO_SAVINGS_DATA,
@@ -29,7 +30,7 @@ import {
     downloadICSFile,
     buildWhatsAppShareUrl,
     exportSavingsCSV
-} from './shared.js';
+} = window.AppShared;
 
 const state = {
     rawSavings: [],
@@ -1525,3 +1526,5 @@ function init() {
 }
 
 window.addEventListener('DOMContentLoaded', init);
+
+})();

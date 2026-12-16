@@ -1,4 +1,5 @@
-export const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLigCBg2-W5a9grqqNAs44Li94HYVXfCMrZeF7SNAErnKyo_8-O_UtGhPLlbvcFUb_VQ/exec';
+(function (global) {
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLigCBg2-W5a9grqqNAs44Li94HYVXfCMrZeF7SNAErnKyo_8-O_UtGhPLlbvcFUb_VQ/exec';
 
 const STORAGE_KEYS = {
     USER: 'ayang_session_user',
@@ -10,7 +11,7 @@ const STORAGE_KEYS = {
     DEPOSIT_META: 'ayang_deposit_meta_v2'
 };
 
-export const CATEGORY_META = {
+const CATEGORY_META = {
     kencan: { label: 'Kencan & Kuliner', icon: '🍽️', color: '#ec4899' },
     liburan: { label: 'Liburan & Trip', icon: '✈️', color: '#06b6d4' },
     hadiah: { label: 'Belanja & Hadiah', icon: '🎁', color: '#a855f7' },
@@ -19,13 +20,13 @@ export const CATEGORY_META = {
     lainnya: { label: 'Kegiatan Lain', icon: '✨', color: '#6366f1' }
 };
 
-export const DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS = {
     coupleTitle: 'Tabungan & Janjian Kita',
     monthlyTarget: 1000000,
     auroraTheme: 'violetMint'
 };
 
-export const DEMO_SAVINGS_DATA = [
+const DEMO_SAVINGS_DATA = [
     { tanggal: offsetDateISO(-28), nama: 'Ayang', jumlah: 150000 },
     { tanggal: offsetDateISO(-26), nama: 'Kamu', jumlah: 200000 },
     { tanggal: offsetDateISO(-21), nama: 'Ayang', jumlah: 100000 },
@@ -37,24 +38,24 @@ export const DEMO_SAVINGS_DATA = [
     { tanggal: offsetDateISO(0), nama: 'Ayang', jumlah: 150000 }
 ];
 
-export function offsetDateISO(days) {
+function offsetDateISO(days) {
     const d = new Date();
     d.setDate(d.getDate() + days);
     return toLocalISODate(d);
 }
 
-export function toLocalISODate(dateObj) {
+function toLocalISODate(dateObj) {
     const y = dateObj.getFullYear();
     const m = String(dateObj.getMonth() + 1).padStart(2, '0');
     const d = String(dateObj.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
 }
 
-export function todayISO() {
+function todayISO() {
     return toLocalISODate(new Date());
 }
 
-export function escapeHTML(str) {
+function escapeHTML(str) {
     return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -63,7 +64,7 @@ export function escapeHTML(str) {
         .replace(/'/g, '&#39;');
 }
 
-export function formatRupiah(angka) {
+function formatRupiah(angka) {
     const num = Number(angka) || 0;
     return new Intl.NumberFormat('id-ID', {
         style: 'currency',
@@ -73,7 +74,7 @@ export function formatRupiah(angka) {
     }).format(num);
 }
 
-export function formatShortRupiah(angka) {
+function formatShortRupiah(angka) {
     const n = Number(angka) || 0;
     if (Math.abs(n) >= 1_000_000_000) return `Rp ${(n / 1_000_000_000).toFixed(1)}M`;
     if (Math.abs(n) >= 1_000_000) return `Rp ${(n / 1_000_000).toFixed(1)}Jt`;
@@ -81,7 +82,7 @@ export function formatShortRupiah(angka) {
     return `Rp ${n}`;
 }
 
-export function parseAmount(raw) {
+function parseAmount(raw) {
     if (typeof raw === 'number' && !Number.isNaN(raw)) {
         return Math.max(0, Math.round(raw));
     }
@@ -98,26 +99,26 @@ const MONTH_NAMES_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 
 const MONTH_FULL_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const DAY_NAMES_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-export function formatDateDisplay(isoDate) {
+function formatDateDisplay(isoDate) {
     if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '-';
     const [y, m, d] = isoDate.split('-').map(Number);
     return `${d} ${MONTH_NAMES_ID[m - 1]} ${y}`;
 }
 
-export function formatDateFullID(isoDate) {
+function formatDateFullID(isoDate) {
     if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '-';
     const [y, m, d] = isoDate.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
     return `${DAY_NAMES_ID[dt.getDay()]}, ${d} ${MONTH_FULL_ID[m - 1]} ${y}`;
 }
 
-export function formatMonthLabel(monthKey) {
+function formatMonthLabel(monthKey) {
     if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey;
     const [y, m] = monthKey.split('-').map(Number);
     return `${MONTH_NAMES_ID[m - 1]} ${y}`;
 }
 
-export function parseFlexibleDate(val) {
+function parseFlexibleDate(val) {
     if (!val) return null;
     const str = String(val).trim();
     if (!str || str === '-') return null;
@@ -181,7 +182,7 @@ export function parseFlexibleDate(val) {
     return null;
 }
 
-export function normalizeSavingsRows(rawArray) {
+function normalizeSavingsRows(rawArray) {
     if (!Array.isArray(rawArray)) return [];
     const metaMap = getDepositMetaMap();
 
@@ -229,72 +230,72 @@ function writeJSON(key, value) {
     }
 }
 
-export function getSessionUser() {
+function getSessionUser() {
     return sessionStorage.getItem(STORAGE_KEYS.USER) || localStorage.getItem(STORAGE_KEYS.USER) || '';
 }
 
-export function setSessionUser(username) {
+function setSessionUser(username) {
     const clean = String(username || '').trim();
     if (!clean) return;
     sessionStorage.setItem(STORAGE_KEYS.USER, clean);
     localStorage.setItem(STORAGE_KEYS.USER, clean);
 }
 
-export function clearSessionUser() {
+function clearSessionUser() {
     sessionStorage.removeItem(STORAGE_KEYS.USER);
     localStorage.removeItem(STORAGE_KEYS.USER);
 }
 
-export function getSchedules() {
+function getSchedules() {
     return readJSON(STORAGE_KEYS.SCHEDULES, []);
 }
 
-export function saveSchedules(list) {
+function saveSchedules(list) {
     writeJSON(STORAGE_KEYS.SCHEDULES, list);
 }
 
-export function getGoals() {
+function getGoals() {
     return readJSON(STORAGE_KEYS.GOALS, []);
 }
 
-export function saveGoals(list) {
+function saveGoals(list) {
     writeJSON(STORAGE_KEYS.GOALS, list);
 }
 
-export function getSettings() {
+function getSettings() {
     return { ...DEFAULT_SETTINGS, ...readJSON(STORAGE_KEYS.SETTINGS, {}) };
 }
 
-export function saveSettings(partial) {
+function saveSettings(partial) {
     const merged = { ...getSettings(), ...partial };
     writeJSON(STORAGE_KEYS.SETTINGS, merged);
     return merged;
 }
 
-export function getCachedSavings() {
+function getCachedSavings() {
     return {
         rows: readJSON(STORAGE_KEYS.CACHE_SAVINGS, []),
         cachedAt: localStorage.getItem(STORAGE_KEYS.CACHE_TIME) || ''
     };
 }
 
-export function setCachedSavings(rawArray) {
+function setCachedSavings(rawArray) {
     writeJSON(STORAGE_KEYS.CACHE_SAVINGS, rawArray);
     localStorage.setItem(STORAGE_KEYS.CACHE_TIME, new Date().toISOString());
 }
 
-export function getDepositMetaMap() {
+function getDepositMetaMap() {
     return readJSON(STORAGE_KEYS.DEPOSIT_META, {});
 }
 
-export function saveDepositMeta(isoDate, nama, jumlah, meta) {
+function saveDepositMeta(isoDate, nama, jumlah, meta) {
     const map = getDepositMetaMap();
     const key = `${isoDate}|${String(nama || '').trim().toLowerCase()}|${parseAmount(jumlah)}`;
     map[key] = { ...meta, savedAt: new Date().toISOString() };
     writeJSON(STORAGE_KEYS.DEPOSIT_META, map);
 }
 
-export function exportAllLocalData() {
+function exportAllLocalData() {
     return {
         version: 2,
         exportedAt: new Date().toISOString(),
@@ -305,7 +306,7 @@ export function exportAllLocalData() {
     };
 }
 
-export function importAllLocalData(payload) {
+function importAllLocalData(payload) {
     if (!payload || typeof payload !== 'object') {
         throw new Error('Format file backup tidak valid.');
     }
@@ -318,7 +319,7 @@ export function importAllLocalData(payload) {
 }
 
 /* ---------- Financial & Schedule Alignment Engine ---------- */
-export function daysBetweenISO(startISO, endISO) {
+function daysBetweenISO(startISO, endISO) {
     if (!startISO || !endISO) return 0;
     const [sy, sm, sd] = startISO.split('-').map(Number);
     const [ey, em, ed] = endISO.split('-').map(Number);
@@ -327,14 +328,14 @@ export function daysBetweenISO(startISO, endISO) {
     return Math.round((e - s) / 86400000);
 }
 
-export function formatCountdown(daysLeft) {
+function formatCountdown(daysLeft) {
     if (daysLeft === 0) return 'Hari Ini!';
     if (daysLeft === 1) return 'Besok';
     if (daysLeft > 1) return `H-${daysLeft}`;
     return `Terlewat ${Math.abs(daysLeft)}h`;
 }
 
-export function computeDashboardAnalytics(savingsRows, schedules, goals, settings) {
+function computeDashboardAnalytics(savingsRows, schedules, goals, settings) {
     const today = todayISO();
     const currentMonthKey = today.slice(0, 7);
 
@@ -549,7 +550,7 @@ export function computeDashboardAnalytics(savingsRows, schedules, goals, setting
 }
 
 /* ---------- External Share & Calendar Builders ---------- */
-export function buildGoogleCalendarUrl(event) {
+function buildGoogleCalendarUrl(event) {
     const title = encodeURIComponent(`💑 ${event.title}`);
     const dateClean = (event.date || todayISO()).replace(/-/g, '');
     const startClean = ((event.startTime || '19:00') + ':00').replace(/:/g, '').slice(0, 6);
@@ -567,7 +568,7 @@ export function buildGoogleCalendarUrl(event) {
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&location=${location}&details=${details}`;
 }
 
-export function downloadICSFile(event) {
+function downloadICSFile(event) {
     const dateClean = (event.date || todayISO()).replace(/-/g, '');
     const startClean = ((event.startTime || '19:00') + ':00').replace(/:/g, '').slice(0, 6);
     const endClean = ((event.endTime || '21:00') + ':00').replace(/:/g, '').slice(0, 6);
@@ -601,7 +602,7 @@ export function downloadICSFile(event) {
     URL.revokeObjectURL(url);
 }
 
-export function buildWhatsAppShareUrl(event) {
+function buildWhatsAppShareUrl(event) {
     const cat = CATEGORY_META[event.category] || CATEGORY_META.lainnya;
     const statusLine = event.fundingMode === 'free'
         ? 'Gratis / Quality Time ✨'
@@ -622,7 +623,7 @@ export function buildWhatsAppShareUrl(event) {
     return `https://wa.me/?text=${encodeURIComponent(msg)}`;
 }
 
-export function exportSavingsCSV(rows) {
+function exportSavingsCSV(rows) {
     const header = ['Tanggal', 'Nama Penabung', 'Jumlah (Rp)', 'Catatan'];
     const lines = [header.join(',')];
     rows.forEach(r => {
@@ -644,3 +645,46 @@ export function exportSavingsCSV(rows) {
     a.remove();
     URL.revokeObjectURL(url);
 }
+
+
+global.AppShared = {
+    SCRIPT_URL,
+    CATEGORY_META,
+    DEFAULT_SETTINGS,
+    DEMO_SAVINGS_DATA,
+    offsetDateISO,
+    toLocalISODate,
+    todayISO,
+    escapeHTML,
+    formatRupiah,
+    formatShortRupiah,
+    parseAmount,
+    formatDateDisplay,
+    formatDateFullID,
+    formatMonthLabel,
+    parseFlexibleDate,
+    normalizeSavingsRows,
+    getSessionUser,
+    setSessionUser,
+    clearSessionUser,
+    getSchedules,
+    saveSchedules,
+    getGoals,
+    saveGoals,
+    getSettings,
+    saveSettings,
+    getCachedSavings,
+    setCachedSavings,
+    getDepositMetaMap,
+    saveDepositMeta,
+    exportAllLocalData,
+    importAllLocalData,
+    daysBetweenISO,
+    formatCountdown,
+    computeDashboardAnalytics,
+    buildGoogleCalendarUrl,
+    downloadICSFile,
+    buildWhatsAppShareUrl,
+    exportSavingsCSV
+};
+})(typeof window !== 'undefined' ? window : globalThis);

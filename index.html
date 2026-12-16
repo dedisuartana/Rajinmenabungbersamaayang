@@ -232,9 +232,10 @@
         </main>
     </div>
 
-    <script type="module" src="aurora.js"></script>
-    <script type="module">
-        import {
+    <script src="aurora.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        const {
             SCRIPT_URL,
             CATEGORY_META,
             todayISO,
@@ -254,7 +255,7 @@
             setCachedSavings,
             saveDepositMeta,
             escapeHTML
-        } from './shared.js';
+        } = window.AppShared;
 
         const THEME_ORDER = ['violetMint', 'sunsetLove', 'oceanDream', 'midnightRose'];
 
