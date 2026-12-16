@@ -77,6 +77,250 @@ body::before {
     z-index: 10;
 }
 
+/* Modern Portal Layout (index.html) */
+.portal-shell {
+    position: relative;
+    z-index: 10;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 18px 18px 48px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.portal-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+}
+
+.portal-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+}
+
+.portal-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(236, 72, 153, 0.45));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3);
+}
+
+.portal-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.95fr;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.hero-showcase {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.45s ease-out;
+}
+
+.hero-showcase::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    right: -70px;
+    top: -70px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.28), transparent 70%);
+    pointer-events: none;
+}
+
+.hero-title {
+    margin: 0 0 8px;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    background: linear-gradient(135deg, #ffffff 0%, #e9d5ff 55%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-lead {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
+
+.hero-ring-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(16, 185, 129, 0.1));
+    border: 1px solid rgba(167, 139, 250, 0.28);
+}
+
+.ring-wrap {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    flex-shrink: 0;
+}
+
+.ring-wrap svg {
+    transform: rotate(-90deg);
+    width: 86px;
+    height: 86px;
+}
+
+.ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+}
+
+.hero-stats-mini {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.hero-stat-box {
+    padding: 13px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+}
+
+.hero-stat-box .label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.hero-stat-box .val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-top: 4px;
+}
+
+.portal-action-card {
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    animation: fadeUp 0.5s ease-out;
+}
+
+.amount-hero-box {
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: rgba(8, 10, 24, 0.58);
+    border: 1px solid rgba(167, 139, 250, 0.28);
+}
+
+.amount-hero-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.amount-hero-preview {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #34d399;
+    letter-spacing: -0.02em;
+}
+
+.impact-preview-pill {
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    font-size: 0.82rem;
+    color: #d1fae5;
+    line-height: 1.45;
+    margin-bottom: 14px;
+}
+
+.input-icon-wrap {
+    position: relative;
+}
+
+.input-icon-wrap input {
+    padding-right: 44px;
+}
+
+.input-toggle-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.input-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.confetti-burst {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 300;
+    overflow: hidden;
+}
+
+.confetti-piece {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    animation: confettiFall 1.3s ease-out forwards;
+}
+
+@keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translateY(220px) rotate(540deg) scale(0.4); opacity: 0; }
+}
+
 .dashboard-shell {
     position: relative;
     z-index: 10;
@@ -1058,20 +1302,30 @@ tfoot td {
     .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .grid-2, .schedule-layout {
+    .grid-2, .schedule-layout, .portal-grid {
         grid-template-columns: 1fr;
     }
 }
 
 @media (max-width: 720px) {
-    .grid-equal, .filter-bar, .form-row {
+    .grid-equal, .filter-bar, .form-row, .hero-stats-mini {
         grid-template-columns: 1fr;
     }
-    .dash-header {
-        padding: 16px;
+    .dash-header, .portal-topbar {
+        padding: 14px 16px;
     }
     .dash-title-wrap h1 {
         font-size: 1.25rem;
+    }
+    .hero-title {
+        font-size: 1.5rem;
+    }
+    .hero-showcase, .portal-action-card {
+        padding: 20px 18px;
+    }
+    .hero-ring-card {
+        flex-direction: column;
+        text-align: center;
     }
     .kpi-grid {
         grid-template-columns: 1fr;
