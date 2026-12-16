@@ -109,6 +109,18 @@
                     <div class="goals-grid" id="goals-grid"></div>
                 </div>
             </div>
+
+            <!-- ALL CREATED SCHEDULES ON MAIN DASHBOARD -->
+            <div class="glass-panel section-card">
+                <div class="section-header">
+                    <h2>📅 Semua Agenda Jadwal Janjian <span class="tab-badge" id="overview-schedule-count">0</span></h2>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-ghost btn-xs" id="btn-overview-open-calendar">🗓️ Lihat Kalender</button>
+                        <button type="button" class="btn btn-primary btn-xs" id="btn-overview-new-schedule">+ Buat Janjian</button>
+                    </div>
+                </div>
+                <div class="event-list" id="overview-schedules-list"></div>
+            </div>
         </section>
 
         <!-- TAB 2: SCHEDULE & CALENDAR -->
@@ -148,11 +160,11 @@
 
                     <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px;">
                         <div class="chip-group" id="schedule-filter-chips" style="margin-top:0;">
-                            <button type="button" class="chip-btn active" data-sch-filter="upcoming">Akan Datang</button>
+                            <button type="button" class="chip-btn active" data-sch-filter="all">Semua</button>
+                            <button type="button" class="chip-btn" data-sch-filter="upcoming">Akan Datang</button>
                             <button type="button" class="chip-btn" data-sch-filter="ready">Dana Siap ✅</button>
                             <button type="button" class="chip-btn" data-sch-filter="short">Kurang Dana ⏳</button>
                             <button type="button" class="chip-btn" data-sch-filter="completed">Selesai</button>
-                            <button type="button" class="chip-btn" data-sch-filter="all">Semua</button>
                         </div>
                         <input type="search" id="schedule-search" placeholder="Cari judul / lokasi..." style="max-width:220px; padding:8px 12px; font-size:0.84rem;">
                     </div>
@@ -258,6 +270,23 @@
                         <button type="button" class="btn btn-danger" id="btn-reset-local">🗑️ Reset Data Jadwal &amp; Target Lokal</button>
                     </div>
                 </div>
+            </div>
+
+            <div class="glass-panel section-card">
+                <div class="section-header">
+                    <h2>📊 Pastikan Nominal Masuk ke Kolom D Spreadsheet (Apps Script)</h2>
+                    <button type="button" class="btn btn-ghost btn-xs" id="btn-copy-gas">📋 Salin Contoh Kode</button>
+                </div>
+                <p class="text-muted" style="font-size:0.84rem; line-height:1.55; margin-top:0;">
+                    Web ini mengirim field <code>tanggal</code>, <code>nama</code>, <code>jumlah</code> (angka murni), dan <code>action=saveData</code> ke Google Apps Script Anda. Agar nominal <code>jumlah</code> selalu tertulis ke <strong>Kolom D</strong> (indeks ke-4 di <code>appendRow</code>) sebagai angka, pastikan fungsi <code>doPost</code> di Google Apps Script Anda menyusun urutan kolom seperti contoh berikut:
+                </p>
+                <pre id="gas-snippet" style="margin:0; padding:14px; border-radius:10px; background:rgba(8,10,24,0.72); border:1px solid var(--glass-border); overflow-x:auto; font-size:0.78rem; color:#a7f3d0; line-height:1.5;">// Contoh urutan appendRow di Code.gs agar nominal masuk ke Kolom D:
+// Kolom A: Timestamp | Kolom B: Tanggal | Kolom C: Nama | Kolom D: Jumlah (Nominal)
+if (e.parameter.action === 'saveData') {
+  var nominal = Number(String(e.parameter.jumlah || 0).replace(/[^0-9.-]+/g, '')) || 0;
+  sheet.appendRow([new Date(), e.parameter.tanggal, e.parameter.nama, nominal]);
+  return ContentService.createTextOutput('Success');
+}</pre>
             </div>
         </section>
     </div>

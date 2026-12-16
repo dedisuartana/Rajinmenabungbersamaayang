@@ -45,7 +45,7 @@ const state = {
     chartMode: 'cumulative', // 'cumulative' | 'monthly'
     calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     selectedCalendarDate: '',
-    scheduleFilter: 'upcoming', // 'upcoming' | 'ready' | 'short' | 'completed' | 'all'
+    scheduleFilter: 'all', // 'all' | 'upcoming' | 'ready' | 'short' | 'completed'
     scheduleSearch: '',
     historySearch: '',
     historyPerson: 'all',
@@ -299,6 +299,44 @@ function renderOverviewTab() {
     renderContributors();
     renderInsights();
     renderGoals();
+    renderOverviewSchedules();
+}
+
+function renderOverviewSchedules() {
+    const ctn = document.getElementById('overview-schedules-list');
+    const countBadge = document.getElementById('overview-schedule-count');
+    if (!ctn || !state.analytics) return;
+
+    const a = state.analytics;
+    const allCombined = [
+        ...a.alignedPlanned,
+        ...a.completedSchedules.map(s => ({
+            ...s,
+            isReady: true,
+            pct: 100,
+            allocated: s.actualCost || s.budget || 0,
+            shortfall: 0,
+            countdownLabel: 'Selesai'
+        }))
+    ];
+
+    if (countBadge) countBadge.textContent = allCombined.length;
+
+    if (allCombined.length === 0) {
+        ctn.innerHTML = `
+            <div class="glass-card empty-state">
+                <div style="font-size:1.8rem; margin-bottom:6px;">📅</div>
+                <div>Belum ada agenda jadwal yang dibuat.</div>
+                <div style="display:flex; justify-content:center; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" data-empty-new-sch="1">+ Buat Janjian Pertama</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-empty-load-ideas="1">💡 Muat Ide Janjian</button>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    ctn.innerHTML = allCombined.map(renderScheduleCardHTML).join('');
 }
 
 function renderContributors() {
@@ -692,111 +730,113 @@ function renderScheduleList() {
                 <div style="font-size:2rem; margin-bottom:8px;">📅</div>
                 <div>Tidak ada jadwal janjian pada filter ini.</div>
                 <div style="display:flex; justify-content:center; gap:8px; margin-top:14px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-empty-new-sch">+ Buat Janjian Baru</button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="btn-empty-load-ideas">💡 Muat Ide Janjian</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-empty-new-sch="1">+ Buat Janjian Baru</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-empty-load-ideas="1">💡 Muat Ide Janjian</button>
                 </div>
             </div>
         `;
         return;
     }
 
-    ctn.innerHTML = filtered.map(ev => {
-        const cat = CATEGORY_META[ev.category] || CATEGORY_META.lainnya;
-        const isDone = ev.status === 'completed';
+    ctn.innerHTML = filtered.map(renderScheduleCardHTML).join('');
+}
 
-        const statusPill = isDone
-            ? '<span class="pill pill-done">✅ Selesai</span>'
-            : (ev.fundingMode === 'free'
-                ? '<span class="pill pill-ready">✨ Quality Time</span>'
-                : (ev.isReady
-                    ? '<span class="pill pill-ready">💚 Dana Siap 100%</span>'
-                    : `<span class="pill pill-short">⏳ Kurang ${formatShortRupiah(ev.shortfall)}</span>`));
+function renderScheduleCardHTML(ev) {
+    const cat = CATEGORY_META[ev.category] || CATEGORY_META.lainnya;
+    const isDone = ev.status === 'completed';
 
-        const fundingBox = isDone
+    const statusPill = isDone
+        ? '<span class="pill pill-done">✅ Selesai</span>'
+        : (ev.fundingMode === 'free'
+            ? '<span class="pill pill-ready">✨ Quality Time</span>'
+            : (ev.isReady
+                ? '<span class="pill pill-ready">💚 Dana Siap 100%</span>'
+                : `<span class="pill pill-short">⏳ Kurang ${formatShortRupiah(ev.shortfall)}</span>`));
+
+    const fundingBox = isDone
+        ? `<div class="event-funding-box">
+                <div class="event-funding-head">
+                    <span>Realisasi Biaya Kegiatan</span>
+                    <strong>${ev.fundingMode === 'free' ? 'Rp 0 (Gratis)' : formatRupiah(ev.actualCost || ev.budget || 0)}</strong>
+                </div>
+           </div>`
+        : (ev.fundingMode === 'free' || ev.budget <= 0
             ? `<div class="event-funding-box">
                     <div class="event-funding-head">
-                        <span>Realisasi Biaya Kegiatan</span>
-                        <strong>${ev.fundingMode === 'free' ? 'Rp 0 (Gratis)' : formatRupiah(ev.actualCost || ev.budget || 0)}</strong>
+                        <span>Sumber Dana</span>
+                        <span class="text-emerald">Gratis / Tanpa Potong Tabungan ✨</span>
                     </div>
                </div>`
-            : (ev.fundingMode === 'free' || ev.budget <= 0
-                ? `<div class="event-funding-box">
-                        <div class="event-funding-head">
-                            <span>Sumber Dana</span>
-                            <span class="text-emerald">Gratis / Tanpa Potong Tabungan ✨</span>
-                        </div>
-                   </div>`
-                : `<div class="event-funding-box">
-                        <div class="event-funding-head">
-                            <span>Keselarasan Tabungan: <strong>${formatRupiah(ev.allocated)}</strong> / ${formatRupiah(ev.budget)}</span>
-                            <strong>${ev.pct}%</strong>
-                        </div>
-                        <div class="progress-track">
-                            <div class="progress-fill ${ev.isReady ? '' : 'warn'}" style="width:${ev.pct}%;"></div>
-                        </div>
-                        <div class="text-muted" style="font-size:0.75rem; margin-top:6px;">
-                            ${ev.isReady
-                                ? 'Mantap! Saldo tabungan kita cukup untuk kegiatan ini tanpa mengganggu jadwal sebelumnya.'
-                                : `Butuh ${formatRupiah(ev.shortfall)} lagi${ev.daysLeft > 0 ? ` (~${formatRupiah(ev.dailyNeeded)}/hari menjelang H-0)` : ''}${ev.estReadyDate ? ` • Est. siap ${formatDateDisplay(ev.estReadyDate)}` : ''}.`}
-                        </div>
-                   </div>`);
-
-        const checklist = Array.isArray(ev.checklist) ? ev.checklist : [];
-        const doneCount = checklist.filter(c => c.done).length;
-        const checklistHtml = checklist.length > 0
-            ? `<div class="checklist-mini">
-                    <div class="text-muted" style="font-size:0.75rem; font-weight:700;">Checklist Persiapan (${doneCount}/${checklist.length})</div>
-                    ${checklist.map(c => `
-                        <label class="check-row ${c.done ? 'done' : ''}">
-                            <input type="checkbox" data-toggle-check="${escapeHTML(ev.id)}:${escapeHTML(c.id)}" ${c.done ? 'checked' : ''}>
-                            <span>${escapeHTML(c.text)}</span>
-                        </label>
-                    `).join('')}
-               </div>`
-            : '';
-
-        const mapLink = ev.mapsUrl
-            ? `<a href="${escapeHTML(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer" style="color:#67e8f9; text-decoration:none;">📍 ${escapeHTML(ev.location || 'Buka Maps')} ↗</a>`
-            : (ev.location
-                ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}" target="_blank" rel="noopener noreferrer" style="color:#cbd5e1; text-decoration:none;">📍 ${escapeHTML(ev.location)} ↗</a>`
-                : '<span>📍 Lokasi menyusul</span>');
-
-        return `
-            <article class="event-card ${isDone ? 'completed' : ''}">
-                <div class="event-top">
-                    <div class="event-title-wrap">
-                        <h4>${cat.icon} ${escapeHTML(ev.title)}</h4>
-                        <div class="event-meta">
-                            <span>🗓️ ${formatDateFullID(ev.date)}</span>
-                            <span>⏰ ${escapeHTML(ev.startTime || '19:00')} - ${escapeHTML(ev.endTime || '21:00')}</span>
-                            <span>${mapLink}</span>
-                            <span>👤 PIC: ${escapeHTML(ev.pic || 'Berdua')}</span>
-                        </div>
+            : `<div class="event-funding-box">
+                    <div class="event-funding-head">
+                        <span>Keselarasan Tabungan: <strong>${formatRupiah(ev.allocated)}</strong> / ${formatRupiah(ev.budget)}</span>
+                        <strong>${ev.pct}%</strong>
                     </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                        <span class="pill pill-cat">${escapeHTML(ev.countdownLabel || '')}</span>
-                        ${statusPill}
+                    <div class="progress-track">
+                        <div class="progress-fill ${ev.isReady ? '' : 'warn'}" style="width:${ev.pct}%;"></div>
+                    </div>
+                    <div class="text-muted" style="font-size:0.75rem; margin-top:6px;">
+                        ${ev.isReady
+                            ? 'Mantap! Saldo tabungan kita cukup untuk kegiatan ini tanpa mengganggu jadwal sebelumnya.'
+                            : `Butuh ${formatRupiah(ev.shortfall)} lagi${ev.daysLeft > 0 ? ` (~${formatRupiah(ev.dailyNeeded)}/hari menjelang H-0)` : ''}${ev.estReadyDate ? ` • Est. siap ${formatDateDisplay(ev.estReadyDate)}` : ''}.`}
+                    </div>
+               </div>`);
+
+    const checklist = Array.isArray(ev.checklist) ? ev.checklist : [];
+    const doneCount = checklist.filter(c => c.done).length;
+    const checklistHtml = checklist.length > 0
+        ? `<div class="checklist-mini">
+                <div class="text-muted" style="font-size:0.75rem; font-weight:700;">Checklist Persiapan (${doneCount}/${checklist.length})</div>
+                ${checklist.map(c => `
+                    <label class="check-row ${c.done ? 'done' : ''}">
+                        <input type="checkbox" data-toggle-check="${escapeHTML(ev.id)}:${escapeHTML(c.id)}" ${c.done ? 'checked' : ''}>
+                        <span>${escapeHTML(c.text)}</span>
+                    </label>
+                `).join('')}
+           </div>`
+        : '';
+
+    const mapLink = ev.mapsUrl
+        ? `<a href="${escapeHTML(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer" style="color:#67e8f9; text-decoration:none;">📍 ${escapeHTML(ev.location || 'Buka Maps')} ↗</a>`
+        : (ev.location
+            ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}" target="_blank" rel="noopener noreferrer" style="color:#cbd5e1; text-decoration:none;">📍 ${escapeHTML(ev.location)} ↗</a>`
+            : '<span>📍 Lokasi menyusul</span>');
+
+    return `
+        <article class="event-card ${isDone ? 'completed' : ''}">
+            <div class="event-top">
+                <div class="event-title-wrap">
+                    <h4>${cat.icon} ${escapeHTML(ev.title)}</h4>
+                    <div class="event-meta">
+                        <span>🗓️ ${formatDateFullID(ev.date)}</span>
+                        <span>⏰ ${escapeHTML(ev.startTime || '19:00')} - ${escapeHTML(ev.endTime || '21:00')}</span>
+                        <span>${mapLink}</span>
+                        <span>👤 PIC: ${escapeHTML(ev.pic || 'Berdua')}</span>
                     </div>
                 </div>
-
-                ${ev.notes ? `<p class="text-muted" style="font-size:0.83rem; margin:6px 0 8px; line-height:1.45;">📝 ${escapeHTML(ev.notes)}</p>` : ''}
-
-                ${fundingBox}
-                ${checklistHtml}
-
-                <div class="event-actions">
-                    ${isDone
-                        ? `<button type="button" class="btn btn-ghost btn-xs" data-sch-reopen="${escapeHTML(ev.id)}">↩ Buka Lagi</button>`
-                        : `<button type="button" class="btn btn-emerald btn-xs" data-sch-complete="${escapeHTML(ev.id)}">✅ Tandai Selesai</button>`}
-                    <a class="btn btn-ghost btn-xs" href="${buildGoogleCalendarUrl(ev)}" target="_blank" rel="noopener noreferrer">📅 Google Cal</a>
-                    <button type="button" class="btn btn-ghost btn-xs" data-sch-ics="${escapeHTML(ev.id)}">📥 .ICS</button>
-                    <a class="btn btn-ghost btn-xs" href="${buildWhatsAppShareUrl(ev)}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
-                    <button type="button" class="btn btn-ghost btn-xs" data-sch-edit="${escapeHTML(ev.id)}">✏️ Edit</button>
-                    <button type="button" class="btn btn-danger btn-xs" data-sch-del="${escapeHTML(ev.id)}">🗑️</button>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                    <span class="pill pill-cat">${escapeHTML(ev.countdownLabel || '')}</span>
+                    ${statusPill}
                 </div>
-            </article>
-        `;
-    }).join('');
+            </div>
+
+            ${ev.notes ? `<p class="text-muted" style="font-size:0.83rem; margin:6px 0 8px; line-height:1.45;">📝 ${escapeHTML(ev.notes)}</p>` : ''}
+
+            ${fundingBox}
+            ${checklistHtml}
+
+            <div class="event-actions">
+                ${isDone
+                    ? `<button type="button" class="btn btn-ghost btn-xs" data-sch-reopen="${escapeHTML(ev.id)}">↩ Buka Lagi</button>`
+                    : `<button type="button" class="btn btn-emerald btn-xs" data-sch-complete="${escapeHTML(ev.id)}">✅ Tandai Selesai</button>`}
+                <a class="btn btn-ghost btn-xs" href="${buildGoogleCalendarUrl(ev)}" target="_blank" rel="noopener noreferrer">📅 Google Cal</a>
+                <button type="button" class="btn btn-ghost btn-xs" data-sch-ics="${escapeHTML(ev.id)}">📥 .ICS</button>
+                <a class="btn btn-ghost btn-xs" href="${buildWhatsAppShareUrl(ev)}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+                <button type="button" class="btn btn-ghost btn-xs" data-sch-edit="${escapeHTML(ev.id)}">✏️ Edit</button>
+                <button type="button" class="btn btn-danger btn-xs" data-sch-del="${escapeHTML(ev.id)}">🗑️</button>
+            </div>
+        </article>
+    `;
 }
 
 /* ---------- Tab 3: History & Filters ---------- */
@@ -1218,60 +1258,69 @@ function bindEvents() {
     });
     document.getElementById('btn-tab-new-schedule').addEventListener('click', () => openScheduleModal(null, state.selectedCalendarDate));
     document.getElementById('btn-open-ideas').addEventListener('click', openIdeasModal);
+    document.getElementById('btn-overview-new-schedule')?.addEventListener('click', () => openScheduleModal());
+    document.getElementById('btn-overview-open-calendar')?.addEventListener('click', () => {
+        history.replaceState(null, '', '#schedule');
+        switchTab('schedule');
+    });
 
-    // Schedule card actions (delegation)
-    document.getElementById('schedule-list').addEventListener('click', (e) => {
-        if (e.target.id === 'btn-empty-new-sch') openScheduleModal(null, state.selectedCalendarDate);
-        if (e.target.id === 'btn-empty-load-ideas') openIdeasModal();
+    function bindScheduleContainerEvents(containerEl) {
+        if (!containerEl) return;
+        containerEl.addEventListener('click', (e) => {
+            if (e.target.closest('[data-empty-new-sch]')) openScheduleModal(null, state.selectedCalendarDate);
+            if (e.target.closest('[data-empty-load-ideas]')) openIdeasModal();
 
-        const editBtn = e.target.closest('[data-sch-edit]');
-        if (editBtn) openScheduleModal(editBtn.dataset.schEdit);
+            const editBtn = e.target.closest('[data-sch-edit]');
+            if (editBtn) openScheduleModal(editBtn.dataset.schEdit);
 
-        const delBtn = e.target.closest('[data-sch-del]');
-        if (delBtn) {
-            const id = delBtn.dataset.schDel;
-            if (confirm('Hapus jadwal janjian ini?')) {
-                state.schedules = state.schedules.filter(s => s.id !== id);
+            const delBtn = e.target.closest('[data-sch-del]');
+            if (delBtn) {
+                const id = delBtn.dataset.schDel;
+                if (confirm('Hapus jadwal janjian ini?')) {
+                    state.schedules = state.schedules.filter(s => s.id !== id);
+                    saveSchedules(state.schedules);
+                    recomputeAndRender();
+                    showToast('Jadwal janjian dihapus.', 'info');
+                }
+            }
+
+            const completeBtn = e.target.closest('[data-sch-complete]');
+            if (completeBtn) openCompleteModal(completeBtn.dataset.schComplete);
+
+            const reopenBtn = e.target.closest('[data-sch-reopen]');
+            if (reopenBtn) {
+                const id = reopenBtn.dataset.schReopen;
+                state.schedules = state.schedules.map(s => s.id === id ? { ...s, status: 'planned', completedAt: null } : s);
                 saveSchedules(state.schedules);
                 recomputeAndRender();
-                showToast('Jadwal janjian dihapus.', 'info');
+                showToast('Jadwal dibuka kembali ke daftar rencana.', 'info');
             }
-        }
 
-        const completeBtn = e.target.closest('[data-sch-complete]');
-        if (completeBtn) openCompleteModal(completeBtn.dataset.schComplete);
+            const icsBtn = e.target.closest('[data-sch-ics]');
+            if (icsBtn) {
+                const ev = state.schedules.find(s => s.id === icsBtn.dataset.schIcs);
+                if (ev) downloadICSFile(ev);
+            }
+        });
 
-        const reopenBtn = e.target.closest('[data-sch-reopen]');
-        if (reopenBtn) {
-            const id = reopenBtn.dataset.schReopen;
-            state.schedules = state.schedules.map(s => s.id === id ? { ...s, status: 'planned', completedAt: null } : s);
+        containerEl.addEventListener('change', (e) => {
+            const chk = e.target.closest('[data-toggle-check]');
+            if (!chk) return;
+            const [schId, checkId] = chk.dataset.toggleCheck.split(':');
+            state.schedules = state.schedules.map(s => {
+                if (s.id !== schId) return s;
+                return {
+                    ...s,
+                    checklist: (s.checklist || []).map(c => c.id === checkId ? { ...c, done: chk.checked } : c)
+                };
+            });
             saveSchedules(state.schedules);
             recomputeAndRender();
-            showToast('Jadwal dibuka kembali ke daftar rencana.', 'info');
-        }
-
-        const icsBtn = e.target.closest('[data-sch-ics]');
-        if (icsBtn) {
-            const ev = state.schedules.find(s => s.id === icsBtn.dataset.schIcs);
-            if (ev) downloadICSFile(ev);
-        }
-    });
-
-    // Checklist toggles inside schedule cards
-    document.getElementById('schedule-list').addEventListener('change', (e) => {
-        const chk = e.target.closest('[data-toggle-check]');
-        if (!chk) return;
-        const [schId, checkId] = chk.dataset.toggleCheck.split(':');
-        state.schedules = state.schedules.map(s => {
-            if (s.id !== schId) return s;
-            return {
-                ...s,
-                checklist: (s.checklist || []).map(c => c.id === checkId ? { ...c, done: chk.checked } : c)
-            };
         });
-        saveSchedules(state.schedules);
-        renderScheduleList();
-    });
+    }
+
+    bindScheduleContainerEvents(document.getElementById('schedule-list'));
+    bindScheduleContainerEvents(document.getElementById('overview-schedules-list'));
 
     // Schedule form submit
     document.getElementById('sch-funding').addEventListener('change', toggleBudgetFieldVisibility);
@@ -1389,10 +1438,10 @@ function bindEvents() {
         btn.innerHTML = '<div class="spinner"></div> Menyimpan...';
         try {
             const fd = new FormData();
-            fd.append('action', 'saveData');
             fd.append('tanggal', tgl);
             fd.append('nama', nama);
             fd.append('jumlah', String(jumlah));
+            fd.append('action', 'saveData');
             await fetch(SCRIPT_URL, { method: 'POST', body: fd });
             closeModal('modal-deposit');
             showToast(`Setoran ${formatRupiah(jumlah)} berhasil dicatat ke server! 🎉`, 'success');
@@ -1493,6 +1542,16 @@ function bindEvents() {
         saveGoals([]);
         recomputeAndRender();
         showToast('Data lokal berhasil direset.', 'info');
+    });
+
+    document.getElementById('btn-copy-gas')?.addEventListener('click', async () => {
+        const code = document.getElementById('gas-snippet')?.textContent || '';
+        try {
+            await navigator.clipboard.writeText(code);
+            showToast('Contoh kode Apps Script disalin!', 'success');
+        } catch {
+            showToast('Silakan salin kode secara manual dari kotak di bawah.', 'info');
+        }
     });
 
     // Close modals via [data-close-modal] or backdrop click
