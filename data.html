@@ -3,333 +3,464 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Tabungan - Hasna Medika</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background-color: #000;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-
-        .aurora-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .container {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            width: 100%;
-            max-width: 600px;
-            position: relative; 
-            z-index: 10;
-        }
-
-        h2 { text-align: center; color: #333; margin-top: 0; }
-        
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-        th {
-            background-color: #3e045a;
-            color: white;
-        }
-        tr:hover { background-color: #f1f1f1; }
-        
-        .total-row {
-            font-weight: bold;
-            background-color: #e2e3e5;
-        }
-
-        .btn-container {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-        }
-
-        button {
-            padding: 10px 20px;
-            background-color: #3e045a;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background-color 0.3s;
-        }
-        button:hover { background-color: #450662; }
-        .btn-kembali { background-color: #6c757d; }
-        .btn-kembali:hover { background-color: #5a6268; }
-
-        #loading { text-align: center; font-style: italic; color: #333; font-weight: bold; margin: 20px 0; }
-        .hidden { display: none; }
-        .error-text { color: red; font-size: 14px; margin-top: 10px; }
-    </style>
+    <title>Dashboard Tabungan &amp; Jadwal Janjian Kita 😍</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
     <div id="aurora-bg" class="aurora-container"></div>
+    <div id="toast-container" class="toast-container"></div>
 
-    <div class="container">
-        <h2>Tabungan Kita 😍</h2>
-        
-        <div id="loading">Sedang mengambil data dari server... ⏳</div>
+    <div class="dashboard-shell">
+        <!-- HEADER -->
+        <header class="glass-panel dash-header">
+            <div class="dash-title-wrap">
+                <h1 id="dash-main-title">Tabungan &amp; Janjian Kita 😍</h1>
+                <div class="dash-meta">
+                    <span id="dash-user-badge" class="pill pill-cat hidden"></span>
+                    <span id="sync-status-badge" class="status-badge status-demo">
+                        <span class="dot-pulse"></span> Memuat...
+                    </span>
+                    <span id="last-sync-time">Memeriksa server...</span>
+                </div>
+            </div>
 
-        <div class="table-responsive">
-            <table id="tabel-data" class="hidden">
-                <thead>
-                    <tr>
-                        <th>Tanggal</th>
-                        <th>Nama Penabung</th>
-                        <th>Jumlah (Rp)</th>
-                    </tr>
-                </thead>
-                <tbody id="body-tabel">
-                </tbody>
-                <tfoot>
-                    <tr class="total-row">
-                        <td colspan="2" style="text-align: right;">Total Keseluruhan:</td>
-                        <td id="total-uang">Rp 0</td>
-                    </tr>
-                </tfoot>
-            </table>
+            <div class="dash-actions">
+                <button type="button" class="btn btn-emerald btn-sm" id="btn-open-deposit">➕ Catat Tabungan</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-open-new-schedule">📅 Buat Janjian</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-data">🔄 Refresh</button>
+                <a href="index.html" class="btn btn-ghost btn-sm">⬅ Input Page</a>
+            </div>
+        </header>
+
+        <!-- OFFLINE / ERROR BANNER -->
+        <div id="offline-banner" class="glass-panel hidden" style="padding: 14px 18px; margin-bottom: 16px; border-color: rgba(245,158,11,0.45); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div style="font-size:0.86rem; color:#fde68a;" id="offline-banner-text">
+                Tidak dapat menjangkau server.
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-retry-fetch">🔄 Coba Lagi</button>
+                <button type="button" class="btn btn-primary btn-xs" id="btn-enable-demo-offline">🧪 Aktifkan Mode Demo</button>
+            </div>
         </div>
 
-        <div class="btn-container">
-            <button class="btn-kembali" onclick="window.location.href='index.html'">⬅ Kembali</button>
-            <button onclick="fetchData()">🔄 Refresh Data</button>
+        <!-- KPI SUMMARY STRIP -->
+        <section class="kpi-grid" id="kpi-grid"></section>
+
+        <!-- ALIGNMENT BANNER -->
+        <section class="alignment-strip">
+            <div class="alignment-strip-text">
+                <h3>🔗 Keselarasan Tabungan &amp; Rencana Kegiatan</h3>
+                <p id="alignment-summary-text">Menghitung keselarasan saldo dengan jadwal janjian...</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-suggest-from-balance">✨ Rekomendasi Kegiatan</button>
+        </section>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="glass-panel nav-tabs" aria-label="Navigasi Dashboard">
+            <button type="button" class="nav-tab active" data-tab="overview">📊 Ringkasan &amp; Analitik</button>
+            <button type="button" class="nav-tab" data-tab="schedule">
+                📅 Jadwal Janjian <span class="tab-badge" id="badge-schedule-count">0</span>
+            </button>
+            <button type="button" class="nav-tab" data-tab="history">
+                💸 Riwayat Tabungan <span class="tab-badge" id="badge-tx-count">0</span>
+            </button>
+            <button type="button" class="nav-tab" data-tab="settings">⚙️ Pengaturan &amp; Backup</button>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW & ANALYTICS -->
+        <section id="tab-overview" class="tab-section">
+            <div class="grid-2">
+                <div class="glass-panel section-card">
+                    <div class="section-header">
+                        <h2>📈 Grafik Pertumbuhan Tabungan</h2>
+                        <div class="chip-group" id="chart-mode-group" style="margin-top:0;">
+                            <button type="button" class="chip-btn active" data-chart-mode="cumulative">Kumulatif</button>
+                            <button type="button" class="chip-btn" data-chart-mode="monthly">Per Bulan</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="savings-chart" class="chart-canvas"></canvas>
+                        <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+                    </div>
+                </div>
+
+                <div class="glass-panel section-card">
+                    <div class="section-header">
+                        <h2>💑 Kontribusi Penabung</h2>
+                    </div>
+                    <div id="contributors-list"></div>
+                </div>
+            </div>
+
+            <div class="grid-equal">
+                <div class="glass-panel section-card">
+                    <div class="section-header">
+                        <h2>💡 Wawasan Cerdas &amp; Prediksi</h2>
+                    </div>
+                    <div class="insight-list" id="insights-list"></div>
+                </div>
+
+                <div class="glass-panel section-card">
+                    <div class="section-header">
+                        <h2>🎯 Target Impian Bersama</h2>
+                        <button type="button" class="btn btn-primary btn-xs" id="btn-add-goal">+ Tambah Target</button>
+                    </div>
+                    <div class="goals-grid" id="goals-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: SCHEDULE & CALENDAR -->
+        <section id="tab-schedule" class="tab-section hidden">
+            <div class="schedule-layout">
+                <!-- Calendar Panel -->
+                <div class="glass-panel section-card" style="align-self: start;">
+                    <div class="calendar-head">
+                        <h3 id="calendar-month-label" style="margin:0; font-size:1rem;">Desember 2026</h3>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-ghost btn-xs" id="cal-prev" title="Bulan Sebelumnya">‹</button>
+                            <button type="button" class="btn btn-ghost btn-xs" id="cal-today">Hari Ini</button>
+                            <button type="button" class="btn btn-ghost btn-xs" id="cal-next" title="Bulan Berikutnya">›</button>
+                        </div>
+                    </div>
+
+                    <div class="calendar-grid" id="calendar-grid"></div>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; font-size:0.75rem; color:var(--text-muted);">
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span class="cal-dot ready"></span> Dana Siap</span>
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span class="cal-dot pending"></span> Perlu Tabungan</span>
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span class="cal-dot done"></span> Selesai</span>
+                    </div>
+
+                    <div id="calendar-selected-note" class="glass-card hidden" style="margin-top:12px; padding:10px 12px; font-size:0.8rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;"></div>
+                </div>
+
+                <!-- Agenda List Panel -->
+                <div class="glass-panel section-card">
+                    <div class="section-header">
+                        <h2>🗓️ Daftar Janjian &amp; Kesiapan Dana</h2>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-ghost btn-xs" id="btn-open-ideas">💡 Ide Janjian</button>
+                            <button type="button" class="btn btn-primary btn-xs" id="btn-tab-new-schedule">+ Buat Janjian</button>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                        <div class="chip-group" id="schedule-filter-chips" style="margin-top:0;">
+                            <button type="button" class="chip-btn active" data-sch-filter="upcoming">Akan Datang</button>
+                            <button type="button" class="chip-btn" data-sch-filter="ready">Dana Siap ✅</button>
+                            <button type="button" class="chip-btn" data-sch-filter="short">Kurang Dana ⏳</button>
+                            <button type="button" class="chip-btn" data-sch-filter="completed">Selesai</button>
+                            <button type="button" class="chip-btn" data-sch-filter="all">Semua</button>
+                        </div>
+                        <input type="search" id="schedule-search" placeholder="Cari judul / lokasi..." style="max-width:220px; padding:8px 12px; font-size:0.84rem;">
+                    </div>
+
+                    <div class="event-list" id="schedule-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SAVINGS HISTORY -->
+        <section id="tab-history" class="tab-section hidden">
+            <div class="glass-panel section-card">
+                <div class="section-header">
+                    <div>
+                        <h2>💸 Riwayat Setoran Tabungan</h2>
+                        <div id="history-summary" class="text-muted" style="font-size:0.82rem; margin-top:4px;">Memuat riwayat...</div>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-export-csv">📥 Export CSV</button>
+                </div>
+
+                <div class="filter-bar">
+                    <input type="search" id="history-search" placeholder="Cari nama, tanggal, catatan...">
+                    <select id="filter-person">
+                        <option value="all">Semua Penabung</option>
+                    </select>
+                    <select id="filter-month">
+                        <option value="all">Semua Bulan</option>
+                    </select>
+                    <select id="filter-sort">
+                        <option value="newest">Terbaru</option>
+                        <option value="oldest">Terlama</option>
+                        <option value="highest">Nominal Terbesar</option>
+                        <option value="lowest">Nominal Terkecil</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama Penabung</th>
+                                <th>Catatan / Alokasi</th>
+                                <th>Jumlah (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="body-tabel"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" style="text-align:right;">Total Terfilter:</td>
+                                <td id="total-uang-filtered" class="text-emerald">Rp 0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SETTINGS & BACKUP -->
+        <section id="tab-settings" class="tab-section hidden">
+            <div class="grid-equal">
+                <div class="glass-panel section-card">
+                    <div class="section-header">
+                        <h2>🎨 Tampilan &amp; Target Bulanan</h2>
+                    </div>
+                    <form id="settings-form">
+                        <div class="form-group">
+                            <label for="set-couple-title">Judul Dashboard</label>
+                            <input type="text" id="set-couple-title" placeholder="Tabungan & Janjian Kita 😍">
+                        </div>
+                        <div class="form-group">
+                            <label for="set-monthly-target">Target Tabungan Bulanan (Rp)</label>
+                            <input type="number" id="set-monthly-target" min="10000" step="10000">
+                        </div>
+                        <div class="form-group">
+                            <label for="set-aurora-theme">Tema Latar Aurora</label>
+                            <select id="set-aurora-theme">
+                                <option value="violetMint">Violet &amp; Mint (Default)</option>
+                                <option value="sunsetLove">Sunset Love (Pink &amp; Amber)</option>
+                                <option value="oceanDream">Ocean Dream (Cyan &amp; Blue)</option>
+                                <option value="midnightRose">Midnight Rose (Rose &amp; Sky)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">💾 Simpan Pengaturan</button>
+                    </form>
+                </div>
+
+                <div class="glass-panel section-card">
+                    <div class="section-header">
+                        <h2>🔄 Backup, Sinkronisasi &amp; Demo</h2>
+                    </div>
+                    <p class="text-muted" style="font-size:0.84rem; line-height:1.55; margin-top:0;">
+                        Data setoran tabungan tersimpan di <strong>Google Sheet</strong> kamu, sedangkan jadwal janjian, checklist persiapan, dan target impian tersimpan di perangkat ini. Gunakan Export/Import JSON untuk berbagi jadwal dengan pasangan!
+                    </p>
+
+                    <div style="display:grid; gap:10px; margin-top:14px;">
+                        <button type="button" class="btn btn-emerald" id="btn-export-json">📤 Export Backup Jadwal &amp; Target (.JSON)</button>
+                        <label class="btn btn-ghost" style="cursor:pointer; margin:0;">
+                            📥 Import Backup dari Pasangan (.JSON)
+                            <input type="file" id="import-json-input" accept="application/json,.json" class="hidden">
+                        </label>
+                        <button type="button" class="btn btn-ghost" id="btn-toggle-demo">🧪 Aktifkan Mode Simulasi / Demo</button>
+                        <button type="button" class="btn btn-danger" id="btn-reset-local">🗑️ Reset Data Jadwal &amp; Target Lokal</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL: CREATE / EDIT SCHEDULE -->
+    <div id="modal-schedule" class="modal-backdrop hidden">
+        <div class="glass-panel modal-box">
+            <div class="modal-head">
+                <h3 id="schedule-modal-title">📅 Buat Janjian Kegiatan Baru</h3>
+                <button type="button" class="close-btn" data-close-modal="modal-schedule">✕</button>
+            </div>
+            <form id="schedule-form">
+                <input type="hidden" id="sch-id">
+                <div class="form-group">
+                    <label for="sch-title">Judul Kegiatan / Janjian</label>
+                    <input type="text" id="sch-title" placeholder="Contoh: Nonton & Dinner Romantis" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sch-category">Kategori</label>
+                        <select id="sch-category">
+                            <option value="kencan">🍽️ Kencan &amp; Kuliner</option>
+                            <option value="liburan">✈️ Liburan &amp; Trip</option>
+                            <option value="hadiah">🎁 Belanja &amp; Hadiah</option>
+                            <option value="olahraga">🏃 Olahraga &amp; Sehat</option>
+                            <option value="nabung">💰 Nabung Bareng</option>
+                            <option value="lainnya">✨ Kegiatan Lain</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sch-pic">PIC / Penanggung Jawab</label>
+                        <input type="text" id="sch-pic" placeholder="Berdua / Kamu / Ayang">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sch-date">Tanggal Janjian</label>
+                        <input type="date" id="sch-date" required>
+                    </div>
+                    <div class="form-row" style="gap:8px;">
+                        <div class="form-group">
+                            <label for="sch-start">Mulai</label>
+                            <input type="time" id="sch-start">
+                        </div>
+                        <div class="form-group">
+                            <label for="sch-end">Selesai</label>
+                            <input type="time" id="sch-end">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sch-location">Lokasi / Tempat</label>
+                        <input type="text" id="sch-location" placeholder="Nama tempat / kota">
+                    </div>
+                    <div class="form-group">
+                        <label for="sch-maps">Link Google Maps (Opsional)</label>
+                        <input type="url" id="sch-maps" placeholder="https://maps.google.com/...">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sch-funding">Sumber Dana</label>
+                        <select id="sch-funding">
+                            <option value="savings">💰 Pakai Saldo Tabungan Bersama</option>
+                            <option value="free">✨ Gratis / Quality Time (Rp 0)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="sch-budget-wrap">
+                        <label for="sch-budget">Estimasi Budget (Rp)</label>
+                        <input type="number" id="sch-budget" min="0" step="5000" placeholder="150000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="sch-notes">Catatan / Dresscode / Rencana</label>
+                    <textarea id="sch-notes" placeholder="Misal: Pakai baju warna senada, berangkat jam 5 sore..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="sch-checklist">Checklist Persiapan (1 baris = 1 item)</label>
+                    <textarea id="sch-checklist" placeholder="Booking tempat&#10;Siapkan kamera&#10;Beli tiket"></textarea>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-ghost" data-close-modal="modal-schedule">Batal</button>
+                    <button type="submit" class="btn btn-primary">💾 Simpan Jadwal</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbxLigCBg2-W5a9grqqNAs44Li94HYVXfCMrZeF7SNAErnKyo_8-O_UtGhPLlbvcFUb_VQ/exec';
-        const getURL = scriptURL + '?action=getData';
+    <!-- MODAL: COMPLETE SCHEDULE -->
+    <div id="modal-complete" class="modal-backdrop hidden">
+        <div class="glass-panel modal-box" style="max-width:440px;">
+            <div class="modal-head">
+                <h3>✅ Selesaikan Kegiatan</h3>
+                <button type="button" class="close-btn" data-close-modal="modal-complete">✕</button>
+            </div>
+            <form id="complete-form">
+                <input type="hidden" id="complete-sch-id">
+                <p style="margin-top:0; font-size:0.9rem; color:var(--text-secondary);">
+                    Yeay! Kegiatan <strong id="complete-sch-name"></strong> sudah terlaksana! Masukkan realisasi biaya agar saldo bersih tabungan tetap selaras.
+                </p>
+                <div class="form-group">
+                    <label for="complete-actual-cost">Realisasi Biaya Terpakai (Rp)</label>
+                    <input type="number" id="complete-actual-cost" min="0" required>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-ghost" data-close-modal="modal-complete">Batal</button>
+                    <button type="submit" class="btn btn-emerald">✅ Konfirmasi Selesai</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-        function formatRupiah(angka) {
-            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
-        }
+    <!-- MODAL: ADD / EDIT GOAL -->
+    <div id="modal-goal" class="modal-backdrop hidden">
+        <div class="glass-panel modal-box" style="max-width:440px;">
+            <div class="modal-head">
+                <h3 id="goal-modal-title">🎯 Tambah Target Impian</h3>
+                <button type="button" class="close-btn" data-close-modal="modal-goal">✕</button>
+            </div>
+            <form id="goal-form">
+                <input type="hidden" id="goal-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="goal-title">Nama Target Impian</label>
+                        <input type="text" id="goal-title" placeholder="Contoh: Liburan Bali" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-icon">Ikon / Emoji</label>
+                        <input type="text" id="goal-icon" maxlength="4" placeholder="🏖️">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="goal-amount">Target Dana (Rp)</label>
+                        <input type="number" id="goal-amount" min="10000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-date">Target Tanggal (Opsional)</label>
+                        <input type="date" id="goal-date">
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-ghost" data-close-modal="modal-goal">Batal</button>
+                    <button type="submit" class="btn btn-primary">💾 Simpan Target</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-        function fetchData() {
-            const tabel = document.getElementById('tabel-data');
-            const loading = document.getElementById('loading');
-            const tbody = document.getElementById('body-tabel');
-            const totalUang = document.getElementById('total-uang');
+    <!-- MODAL: QUICK DEPOSIT -->
+    <div id="modal-deposit" class="modal-backdrop hidden">
+        <div class="glass-panel modal-box" style="max-width:460px;">
+            <div class="modal-head">
+                <h3>💰 Catat Setoran Tabungan</h3>
+                <button type="button" class="close-btn" data-close-modal="modal-deposit">✕</button>
+            </div>
+            <form id="quick-deposit-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dep-date">Tanggal</label>
+                        <input type="date" id="dep-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dep-name">Nama Penabung</label>
+                        <input type="text" id="dep-name" placeholder="Nama kamu / Ayang" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="dep-amount">Jumlah (Rp)</label>
+                    <input type="number" id="dep-amount" min="1" placeholder="50000" required>
+                </div>
+                <div class="form-group">
+                    <label for="dep-schedule">Hubungkan ke Janjian (Opsional)</label>
+                    <select id="dep-schedule"></select>
+                </div>
+                <div class="form-group">
+                    <label for="dep-note">Catatan (Opsional)</label>
+                    <input type="text" id="dep-note" placeholder="Contoh: Nabung rutin mingguan 💕">
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-ghost" data-close-modal="modal-deposit">Batal</button>
+                    <button type="submit" class="btn btn-emerald" id="btn-dep-submit">💾 Simpan Setoran</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-            tabel.classList.add('hidden');
-            loading.classList.remove('hidden');
-            loading.innerText = 'Sedang mengambil data dari server... ⏳'; // Reset teks loading
-            tbody.innerHTML = '';
-            
-            fetch(getURL)
-                .then(response => {
-                    if (!response.ok) throw new Error("Gagal merespon dari server");
-                    return response.json();
-                })
-                .then(data => {
-                    let total = 0;
+    <!-- MODAL: ACTIVITY IDEAS FROM FREE BALANCE -->
+    <div id="modal-ideas" class="modal-backdrop hidden">
+        <div class="glass-panel modal-box">
+            <div class="modal-head">
+                <h3>💡 Rekomendasi Janjian Sesuai Saldo</h3>
+                <button type="button" class="close-btn" data-close-modal="modal-ideas">✕</button>
+            </div>
+            <p class="text-muted" style="font-size:0.84rem; margin-top:0;">
+                Pilih ide kegiatan di bawah untuk langsung menjadwalkannya dan menyelaraskan budget dengan tabungan kalian:
+            </p>
+            <div id="ideas-list" style="display:grid; gap:10px;"></div>
+        </div>
+    </div>
 
-                    // Pastikan data yang diterima adalah array (mencegah error jika server mengirim HTML/pesan error)
-                    if (!Array.isArray(data)) {
-                        throw new Error("Format data tidak sesuai. Pastikan action=getData di Apps Script mengembalikan JSON Array.");
-                    }
-
-                    if (data.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Belum ada data tabungan.</td></tr>';
-                    } else {
-                        data.forEach(row => {
-                            const tr = document.createElement('tr');
-                            
-                            // PERBAIKAN: Antisipasi jika key dari JSON huruf besar/kecil atau null
-                            let tgl = row.tanggal || row.Tanggal || row.TANGGAL || "-";
-                            let nama = row.nama || row.Nama || row.NAMA || "-";
-                            let rawJumlah = row.jumlah !== undefined ? row.jumlah : (row.Jumlah !== undefined ? row.Jumlah : 0);
-                            
-                            // PERBAIKAN: Gunakan String() sebelum di replace agar tidak error 'toString of undefined'
-                            let jumlahBersih = String(rawJumlah).replace(/[^0-9,-]+/g,"");
-                            let angkaJumlah = parseInt(jumlahBersih) || 0;
-                            total += angkaJumlah;
-
-                            tr.innerHTML = `
-                                <td>${tgl}</td>
-                                <td>${nama}</td>
-                                <td>${formatRupiah(angkaJumlah)}</td>
-                            `;
-                            tbody.appendChild(tr);
-                        });
-                    }
-
-                    totalUang.innerText = formatRupiah(total);
-                    loading.classList.add('hidden');
-                    tabel.classList.remove('hidden');
-                })
-                .catch(error => {
-                    console.error('Error fetching data:', error);
-                    loading.innerHTML = `<span style="color:red;">❌ Gagal mengambil data.</span><br><span style="font-size:12px; font-weight:normal;">Detail: ${error.message}</span>`;
-                });
-        }
-
-        window.onload = fetchData;
-    </script>
-
-    <script type="module">
-        import { Renderer, Program, Mesh, Color, Triangle } from 'https://unpkg.com/ogl';
-
-        const VERT = `#version 300 es
-        in vec2 position;
-        void main() {
-            gl_Position = vec4(position, 0.0, 1.0);
-        }`;
-
-        const FRAG = `#version 300 es
-        precision highp float;
-        uniform float uTime;
-        uniform float uAmplitude;
-        uniform vec3 uColorStops[3];
-        uniform vec2 uResolution;
-        uniform float uBlend;
-        out vec4 fragColor;
-
-        vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
-
-        float snoise(vec2 v){
-            const vec4 C = vec4(
-                0.211324865405187, 0.366025403784439,
-                -0.577350269189626, 0.024390243902439
-            );
-            vec2 i  = floor(v + dot(v, C.yy));
-            vec2 x0 = v - i + dot(i, C.xx);
-            vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-            vec4 x12 = x0.xyxy + C.xxzz;
-            x12.xy -= i1;
-            i = mod(i, 289.0);
-            vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
-            vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
-            m = m * m; m = m * m;
-            vec3 x = 2.0 * fract(p * C.www) - 1.0;
-            vec3 h = abs(x) - 0.5;
-            vec3 ox = floor(x + 0.5);
-            vec3 a0 = x - ox;
-            m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
-            vec3 g;
-            g.x  = a0.x  * x0.x  + h.x  * x0.y;
-            g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-            return 130.0 * dot(m, g);
-        }
-
-        struct ColorStop { vec3 color; float position; };
-
-        #define COLOR_RAMP(colors, factor, finalColor) { \
-            int index = 0; \
-            for (int i = 0; i < 2; i++) { \
-                ColorStop currentColor = colors[i]; \
-                bool isInBetween = currentColor.position <= factor; \
-                index = int(mix(float(index), float(i), float(isInBetween))); \
-            } \
-            ColorStop currentColor = colors[index]; \
-            ColorStop nextColor = colors[index + 1]; \
-            float range = nextColor.position - currentColor.position; \
-            float lerpFactor = (factor - currentColor.position) / range; \
-            finalColor = mix(currentColor.color, nextColor.color, lerpFactor); \
-        }
-
-        void main() {
-            vec2 uv = gl_FragCoord.xy / uResolution;
-            ColorStop colors[3];
-            colors[0] = ColorStop(uColorStops[0], 0.0);
-            colors[1] = ColorStop(uColorStops[1], 0.5);
-            colors[2] = ColorStop(uColorStops[2], 1.0);
-            
-            vec3 rampColor;
-            COLOR_RAMP(colors, uv.x, rampColor);
-            
-            float height = snoise(vec2(uv.x * 2.0 + uTime * 0.1, uTime * 0.25)) * 0.5 * uAmplitude;
-            height = exp(height);
-            height = (uv.y * 2.0 - height + 0.2);
-            float intensity = 0.6 * height;
-            
-            float midPoint = 0.20;
-            float auroraAlpha = smoothstep(midPoint - uBlend * 0.5, midPoint + uBlend * 0.5, intensity);
-            
-            vec3 auroraColor = intensity * rampColor;
-            fragColor = vec4(auroraColor * auroraAlpha, auroraAlpha);
-        }
-        `;
-
-        const ctn = document.getElementById('aurora-bg');
-        const renderer = new Renderer({ alpha: true, premultipliedAlpha: true, antialias: true });
-        const gl = renderer.gl;
-        gl.clearColor(0, 0, 0, 0);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.canvas.style.backgroundColor = 'transparent';
-        ctn.appendChild(gl.canvas);
-
-        const geometry = new Triangle(gl);
-        
-        const colorStops = ['#5227FF', '#7cff67', '#5227FF'];
-        const colorStopsArray = colorStops.map(hex => {
-            const c = new Color(hex);
-            return [c[0], c[1], c[2]]; 
-        });
-
-        const program = new Program(gl, {
-            vertex: VERT,
-            fragment: FRAG,
-            uniforms: {
-                uTime: { value: 0 },
-                uAmplitude: { value: 1.0 },
-                uColorStops: { value: colorStopsArray },
-                uResolution: { value: [ctn.offsetWidth, ctn.offsetHeight] },
-                uBlend: { value: 0.5 }
-            }
-        });
-
-        const mesh = new Mesh(gl, { geometry, program });
-
-        function resize() {
-            renderer.setSize(ctn.offsetWidth, ctn.offsetHeight);
-            program.uniforms.uResolution.value = [ctn.offsetWidth, ctn.offsetHeight];
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        function update(t) {
-            requestAnimationFrame(update);
-            program.uniforms.uTime.value = t * 0.001; 
-            renderer.render({ scene: mesh });
-        }
-        requestAnimationFrame(update);
-    </script>
+    <script type="module" src="aurora.js"></script>
+    <script type="module" src="dashboard.js"></script>
 </body>
 </html>

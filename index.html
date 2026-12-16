@@ -3,164 +3,135 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplikasi Tabungan</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh; /* Menggunakan min-height agar aman saat di-scroll */
-            margin: 0;
-            overflow: hidden;
-            padding: 20px; /* Memberi jarak aman dari pinggir layar HP */
-            box-sizing: border-box;
-        }
-        
-        .aurora-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-        }
-
-        .container {
-            background: rgba(255, 255, 255, 0.9);
-            /* Padding disesuaikan: atas-bawah 30px, kiri-kanan 20px */
-            padding: 30px 20px; 
-            border-radius: 12px; /* Dibuat sedikit lebih melengkung */
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-            width: 100%;
-            max-width: 400px;
-            position: relative; 
-            z-index: 10;
-            box-sizing: border-box; /* Agar padding tidak menambah lebar kotak */
-        }
-        
-        h2 { 
-            text-align: center; 
-            color: #333; 
-            margin-top: 0;
-            font-size: 1.5rem; /* Ukuran font dinamis */
-        }
-        
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
-        
-        input[type="text"], input[type="password"], input[type="number"], input[type="date"] {
-            width: 100%;
-            padding: 12px; /* Area sentuh diperbesar sedikit untuk jari */
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 1rem; /* Mencegah auto-zoom di iOS/iPhone */
-        }
-        
-        button {
-            width: 100%;
-            padding: 12px; /* Area sentuh diperbesar */
-            background-color: #3e045a;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: background-color 0.3s;
-            font-weight: bold;
-        }
-        button:hover { background-color: #450662; }
-        
-        button:disabled {
-            background-color: #8c5d9e; 
-            cursor: not-allowed;
-        }
-
-        /* ANIMASI SPINNER LOADING */
-        .spinner {
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            border-top: 3px solid #ffffff;
-            width: 18px;
-            height: 18px;
-            animation: spin 1s linear infinite;
-            margin-right: 8px;
-        }
-        @keyframes spin { 
-            0% { transform: rotate(0deg); } 
-            100% { transform: rotate(360deg); } 
-        }
-
-        .btn-secondary { background-color: #6c757d; }
-        .btn-secondary:hover { background-color: #5a6268; }
-
-        .hidden { display: none; }
-        .loading { text-align: center; font-style: italic; color: #666; margin-top: 10px; font-weight: bold; font-size: 0.9rem;}
-
-        /* Media Query Khusus HP Layar Sangat Kecil (contoh iPhone SE) */
-        @media (max-width: 360px) {
-            .container {
-                padding: 20px 15px;
-            }
-            h2 {
-                font-size: 1.3rem;
-            }
-            button {
-                font-size: 15px;
-            }
-        }
-    </style>
+    <title>Rajin Menabung Bersama Ayang 💕</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
     <div id="aurora-bg" class="aurora-container"></div>
+    <div id="toast-container" class="toast-container"></div>
 
-    <div class="container" id="login-section">
-        <h2>Login Dulu Ya Sayang 😁</h2>
-        <form id="login-form">
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" placeholder="Masukkan username" required>
-            </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" placeholder="Masukkan password" required>
-            </div>
-            <button type="submit" id="btn-login">Masuk</button>
-            <div id="login-loading" class="loading hidden">Sedang memverifikasi data...</div>
-        </form>
-    </div>
+    <main class="auth-page">
+        <!-- LOGIN SECTION -->
+        <section class="glass-panel auth-card" id="login-section">
+            <div class="brand-pill">💑 Couple Savings &amp; Schedule</div>
+            <h2 class="auth-title">Login Dulu Ya Sayang 😁</h2>
+            <p class="auth-subtitle">Masuk untuk mencatat tabungan dan menyelaraskan jadwal janjian berdua.</p>
 
-    <div class="container hidden" id="nabung-section">
-        <h2>Silahkan Isi Tabungannya 𝑀𝑦 𝑙𝑜𝑣𝑒 🌍♥️🫵🏻</h2>
-        <form id="nabung-form">
-            <div class="form-group">
-                <label for="tanggal">Tanggal (Otomatis)</label>
-                <input type="date" id="tanggal" name="tanggal" readonly required>
-            </div>
-            <div class="form-group">
-                <label for="nama">Nama Penabung (Otomatis)</label>
-                <input type="text" id="nama" name="nama" readonly required>
-            </div>
-            <div class="form-group">
-                <label for="jumlah">Jumlah Tabungan (Rp)</label>
-                <input type="number" id="jumlah" name="jumlah" placeholder="Contoh: 50000" required>
-            </div>
-            
-            <button type="submit" id="btn-submit">Simpan Tabungan</button>
-            <button type="button" class="btn-secondary" onclick="window.location.href='data.html'">Lihat Tabungan</button>
-            <div id="nabung-loading" class="loading hidden">Menyimpan data...</div>
-        </form>
-    </div> 
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Masukkan username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Masukkan password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" id="btn-login" class="btn btn-primary btn-block">Masuk</button>
+                <div id="login-loading" class="text-muted hidden" style="text-align:center; font-size:0.85rem; margin-top:10px;">
+                    Sedang memverifikasi data...
+                </div>
+            </form>
 
-    <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbxLigCBg2-W5a9grqqNAs44Li94HYVXfCMrZeF7SNAErnKyo_8-O_UtGhPLlbvcFUb_VQ/exec';
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <span class="text-muted" style="font-size:0.8rem;">Ingin langsung lihat data?</span>
+                <a href="data.html" class="btn btn-ghost btn-sm">📊 Buka Dashboard</a>
+            </div>
+        </section>
+
+        <!-- NABUNG SECTION -->
+        <section class="glass-panel auth-card hidden" id="nabung-section" style="max-width: 500px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+                <div class="brand-pill" style="margin-bottom:0;">✨ Halo, <span id="greeting-user">Sayang</span></div>
+                <button type="button" id="btn-logout" class="btn btn-ghost btn-xs">Ganti Akun</button>
+            </div>
+
+            <h2 class="auth-title">Silahkan Isi Tabungannya 𝑀𝑦 𝑙𝑜𝑣𝑒 🌍♥️🫵🏻</h2>
+            <p class="auth-subtitle">Setiap rupiah membawa kita makin dekat ke rencana kegiatan berikutnya.</p>
+
+            <form id="nabung-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tanggal">Tanggal (Otomatis)</label>
+                        <input type="date" id="tanggal" name="tanggal" readonly required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nama">Nama Penabung</label>
+                        <input type="text" id="nama" name="nama" readonly required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <label for="jumlah">Jumlah Tabungan (Rp)</label>
+                        <span id="jumlah-preview" class="text-emerald" style="font-size:0.82rem; font-weight:700;">Rp 0</span>
+                    </div>
+                    <input type="number" id="jumlah" name="jumlah" placeholder="Contoh: 50000" min="1" required>
+                    <div class="chip-group" id="nominal-chips">
+                        <button type="button" class="chip-btn" data-val="10000">+10rb</button>
+                        <button type="button" class="chip-btn" data-val="20000">+20rb</button>
+                        <button type="button" class="chip-btn" data-val="50000">+50rb</button>
+                        <button type="button" class="chip-btn" data-val="100000">+100rb</button>
+                        <button type="button" class="chip-btn" data-val="250000">+250rb</button>
+                        <button type="button" class="chip-btn" data-val="500000">+500rb</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="linked-schedule">Niat / Hubungkan ke Janjian (Opsional)</label>
+                    <select id="linked-schedule">
+                        <option value="">💰 Tabungan Umum Bersama</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deposit-note">Catatan Kecil (Opsional, tersimpan lokal)</label>
+                    <input type="text" id="deposit-note" placeholder="Misal: Sisihan uang jajan hari ini 💕">
+                </div>
+
+                <button type="submit" id="btn-submit" class="btn btn-emerald btn-block">💾 Simpan Tabungan</button>
+                <div id="nabung-loading" class="text-muted hidden" style="text-align:center; font-size:0.85rem; margin:8px 0;">
+                    Menyimpan data ke Google Sheet...
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px;">
+                    <button type="button" class="btn btn-primary" onclick="window.location.href='data.html'">📊 Dashboard</button>
+                    <button type="button" class="btn btn-ghost" onclick="window.location.href='data.html#schedule'">📅 Jadwal Janjian</button>
+                </div>
+            </form>
+
+            <!-- MINI LIVE SCHEDULE & SAVINGS WIDGET -->
+            <div class="mini-widget" id="mini-preview-widget">
+                <div class="mini-widget-head">
+                    <span>📅 Janjian Terdekat</span>
+                    <a href="data.html#schedule" style="color:#a7f3d0; text-decoration:none; font-size:0.78rem;">Kelola →</a>
+                </div>
+                <div id="mini-schedule-body" class="text-muted" style="font-size:0.83rem; line-height:1.5;">
+                    Belum ada jadwal janjian terdekat. Yuk buat rencana kegiatan bersama!
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="aurora.js"></script>
+    <script type="module">
+        import {
+            SCRIPT_URL,
+            todayISO,
+            formatRupiah,
+            formatDateDisplay,
+            getSessionUser,
+            setSessionUser,
+            clearSessionUser,
+            getSchedules,
+            getCachedSavings,
+            normalizeSavingsRows,
+            computeDashboardAnalytics,
+            getGoals,
+            getSettings,
+            saveDepositMeta,
+            escapeHTML
+        } from './shared.js';
 
         const loginSection = document.getElementById('login-section');
         const nabungSection = document.getElementById('nabung-section');
@@ -168,16 +139,108 @@
         const nabungForm = document.getElementById('nabung-form');
         const inputNama = document.getElementById('nama');
         const inputTanggal = document.getElementById('tanggal');
-        
+        const inputJumlah = document.getElementById('jumlah');
+        const jumlahPreview = document.getElementById('jumlah-preview');
+        const linkedScheduleSelect = document.getElementById('linked-schedule');
+        const depositNoteInput = document.getElementById('deposit-note');
+        const greetingUser = document.getElementById('greeting-user');
+
         const btnLogin = document.getElementById('btn-login');
         const loginLoading = document.getElementById('login-loading');
-        
         const btnSubmit = document.getElementById('btn-submit');
         const nabungLoading = document.getElementById('nabung-loading');
 
-        loginForm.addEventListener('submit', function(e) {
+        function showToast(msg, type = 'info') {
+            const ctn = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            ctn.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+
+        function enterNabungView(username) {
+            loginSection.classList.add('hidden');
+            nabungSection.classList.remove('hidden');
+            inputNama.value = username;
+            greetingUser.textContent = username;
+            inputTanggal.value = todayISO();
+            populateScheduleOptions();
+            renderMiniPreview();
+        }
+
+        function populateScheduleOptions() {
+            const schedules = getSchedules().filter(s => s.status !== 'completed');
+            linkedScheduleSelect.innerHTML = '<option value="">💰 Tabungan Umum Bersama</option>';
+            schedules
+                .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+                .forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id;
+                    const budgetStr = s.fundingMode === 'free' ? 'Gratis' : formatRupiah(s.budget || 0);
+                    opt.textContent = `📅 ${s.title} (${formatDateDisplay(s.date)} • ${budgetStr})`;
+                    linkedScheduleSelect.appendChild(opt);
+                });
+        }
+
+        function renderMiniPreview() {
+            const el = document.getElementById('mini-schedule-body');
+            const cached = getCachedSavings();
+            const rows = normalizeSavingsRows(cached.rows || []);
+            const schedules = getSchedules();
+            const analytics = computeDashboardAnalytics(rows, schedules, getGoals(), getSettings());
+
+            if (!analytics.nextEvent) {
+                el.innerHTML = `Saldo tercatat di cache: <strong style="color:#fff;">${formatRupiah(analytics.netBalance)}</strong>.<br>Belum ada jadwal janjian. Klik <em>Jadwal Janjian</em> untuk membuat rencana!`;
+                return;
+            }
+
+            const ev = analytics.nextEvent;
+            const statusText = ev.fundingMode === 'free'
+                ? '<span class="text-emerald">Quality Time (Rp 0) ✨</span>'
+                : (ev.isReady
+                    ? `<span class="text-emerald">Dana Siap 100% ✅</span>`
+                    : `<span class="text-amber">Terkumpul ${ev.pct}% (kurang ${formatRupiah(ev.shortfall)})</span>`);
+
+            el.innerHTML = `
+                <div style="color:#fff; font-weight:700;">${escapeHTML(ev.title)}</div>
+                <div>🗓️ ${formatDateDisplay(ev.date)} (${ev.countdownLabel}) • ⏰ ${escapeHTML(ev.startTime || '19:00')}</div>
+                <div style="margin-top:4px;">💰 ${statusText}</div>
+            `;
+        }
+
+        // Quick nominal chips
+        document.getElementById('nominal-chips').addEventListener('click', (e) => {
+            const btn = e.target.closest('.chip-btn');
+            if (!btn) return;
+            const addVal = Number(btn.dataset.val) || 0;
+            const current = Number(inputJumlah.value) || 0;
+            inputJumlah.value = current + addVal;
+            jumlahPreview.textContent = formatRupiah(inputJumlah.value);
+        });
+
+        inputJumlah.addEventListener('input', () => {
+            jumlahPreview.textContent = formatRupiah(Number(inputJumlah.value) || 0);
+        });
+
+        // Logout / switch account
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            clearSessionUser();
+            nabungSection.classList.add('hidden');
+            loginSection.classList.remove('hidden');
+            document.getElementById('password').value = '';
+            showToast('Berhasil keluar. Silakan login kembali.', 'info');
+        });
+
+        // Auto-restore session if user already logged in
+        const existingUser = getSessionUser();
+        if (existingUser) {
+            enterNabungView(existingUser);
+        }
+
+        loginForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            const user = document.getElementById('username').value;
+            const user = document.getElementById('username').value.trim();
             const pass = document.getElementById('password').value;
 
             btnLogin.disabled = true;
@@ -189,20 +252,19 @@
             loginData.append('username', user);
             loginData.append('password', pass);
 
-            fetch(scriptURL, { method: 'POST', body: loginData })
+            fetch(SCRIPT_URL, { method: 'POST', body: loginData })
                 .then(response => response.text())
                 .then(result => {
                     btnLogin.disabled = false;
                     btnLogin.innerHTML = 'Masuk';
                     loginLoading.classList.add('hidden');
 
-                    if (result.trim() === "Login_Success") {
-                        loginSection.classList.add('hidden');
-                        nabungSection.classList.remove('hidden');
-                        inputNama.value = user;
-                        inputTanggal.value = new Date().toISOString().split('T')[0];
+                    if (result.trim() === 'Login_Success') {
+                        setSessionUser(user);
+                        enterNabungView(user);
+                        showToast(`Selamat datang kembali, ${user}! 💕`, 'success');
                     } else {
-                        alert("Username atau Password salah!");
+                        showToast('Username atau Password salah!', 'error');
                     }
                 })
                 .catch(error => {
@@ -210,13 +272,19 @@
                     btnLogin.innerHTML = 'Masuk';
                     loginLoading.classList.add('hidden');
                     console.error('Error saat login:', error);
-                    alert('Gagal menghubungi server. Pastikan koneksi lancar.');
+                    showToast('Gagal menghubungi server. Pastikan koneksi lancar.', 'error');
                 });
         });
 
-        nabungForm.addEventListener('submit', function(e) {
+        nabungForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            
+
+            const nominal = Number(inputJumlah.value) || 0;
+            if (nominal <= 0) {
+                showToast('Masukkan nominal tabungan yang valid.', 'error');
+                return;
+            }
+
             btnSubmit.disabled = true;
             btnSubmit.innerHTML = '<div class="spinner"></div> Menyimpan...';
             nabungLoading.classList.remove('hidden');
@@ -224,153 +292,42 @@
             const formData = new FormData(nabungForm);
             formData.append('action', 'saveData');
 
-            fetch(scriptURL, { method: 'POST', body: formData })
-                .then(response => {
-                    alert('Tabungan berhasil dicatat ke sistem!');
-                    document.getElementById('jumlah').value = '';
-                    
+            const chosenScheduleId = linkedScheduleSelect.value;
+            const noteText = depositNoteInput.value.trim();
+            const chosenScheduleTitle = chosenScheduleId
+                ? (linkedScheduleSelect.options[linkedScheduleSelect.selectedIndex]?.textContent || '')
+                : '';
+
+            fetch(SCRIPT_URL, { method: 'POST', body: formData })
+                .then(() => {
+                    if (noteText || chosenScheduleId) {
+                        const combinedNote = [
+                            chosenScheduleTitle ? `Untuk: ${chosenScheduleTitle.replace(/^📅\s*/, '')}` : '',
+                            noteText
+                        ].filter(Boolean).join(' • ');
+                        saveDepositMeta(inputTanggal.value, inputNama.value, nominal, {
+                            scheduleId: chosenScheduleId,
+                            note: combinedNote
+                        });
+                    }
+
+                    showToast(`Yay! Tabungan ${formatRupiah(nominal)} berhasil dicatat! 🎉`, 'success');
+                    inputJumlah.value = '';
+                    depositNoteInput.value = '';
+                    jumlahPreview.textContent = 'Rp 0';
+
                     btnSubmit.disabled = false;
-                    btnSubmit.innerHTML = 'Simpan Tabungan';
+                    btnSubmit.innerHTML = '💾 Simpan Tabungan';
                     nabungLoading.classList.add('hidden');
                 })
                 .catch(error => {
                     console.error('Error saat simpan:', error);
-                    alert('Gagal menyimpan data.');
+                    showToast('Gagal menyimpan data ke server.', 'error');
                     btnSubmit.disabled = false;
-                    btnSubmit.innerHTML = 'Simpan Tabungan';
+                    btnSubmit.innerHTML = '💾 Simpan Tabungan';
                     nabungLoading.classList.add('hidden');
                 });
         });
-    </script>
-
-    <script type="module">
-        import { Renderer, Program, Mesh, Color, Triangle } from 'https://unpkg.com/ogl';
-
-        const VERT = `#version 300 es
-        in vec2 position;
-        void main() {
-            gl_Position = vec4(position, 0.0, 1.0);
-        }`;
-
-        const FRAG = `#version 300 es
-        precision highp float;
-        uniform float uTime;
-        uniform float uAmplitude;
-        uniform vec3 uColorStops[3];
-        uniform vec2 uResolution;
-        uniform float uBlend;
-        out vec4 fragColor;
-
-        vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
-
-        float snoise(vec2 v){
-            const vec4 C = vec4(
-                0.211324865405187, 0.366025403784439,
-                -0.577350269189626, 0.024390243902439
-            );
-            vec2 i  = floor(v + dot(v, C.yy));
-            vec2 x0 = v - i + dot(i, C.xx);
-            vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-            vec4 x12 = x0.xyxy + C.xxzz;
-            x12.xy -= i1;
-            i = mod(i, 289.0);
-            vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
-            vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
-            m = m * m; m = m * m;
-            vec3 x = 2.0 * fract(p * C.www) - 1.0;
-            vec3 h = abs(x) - 0.5;
-            vec3 ox = floor(x + 0.5);
-            vec3 a0 = x - ox;
-            m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
-            vec3 g;
-            g.x  = a0.x  * x0.x  + h.x  * x0.y;
-            g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-            return 130.0 * dot(m, g);
-        }
-
-        struct ColorStop { vec3 color; float position; };
-
-        #define COLOR_RAMP(colors, factor, finalColor) { \
-            int index = 0; \
-            for (int i = 0; i < 2; i++) { \
-                ColorStop currentColor = colors[i]; \
-                bool isInBetween = currentColor.position <= factor; \
-                index = int(mix(float(index), float(i), float(isInBetween))); \
-            } \
-            ColorStop currentColor = colors[index]; \
-            ColorStop nextColor = colors[index + 1]; \
-            float range = nextColor.position - currentColor.position; \
-            float lerpFactor = (factor - currentColor.position) / range; \
-            finalColor = mix(currentColor.color, nextColor.color, lerpFactor); \
-        }
-
-        void main() {
-            vec2 uv = gl_FragCoord.xy / uResolution;
-            ColorStop colors[3];
-            colors[0] = ColorStop(uColorStops[0], 0.0);
-            colors[1] = ColorStop(uColorStops[1], 0.5);
-            colors[2] = ColorStop(uColorStops[2], 1.0);
-            
-            vec3 rampColor;
-            COLOR_RAMP(colors, uv.x, rampColor);
-            
-            float height = snoise(vec2(uv.x * 2.0 + uTime * 0.1, uTime * 0.25)) * 0.5 * uAmplitude;
-            height = exp(height);
-            height = (uv.y * 2.0 - height + 0.2);
-            float intensity = 0.6 * height;
-            
-            float midPoint = 0.20;
-            float auroraAlpha = smoothstep(midPoint - uBlend * 0.5, midPoint + uBlend * 0.5, intensity);
-            
-            vec3 auroraColor = intensity * rampColor;
-            fragColor = vec4(auroraColor * auroraAlpha, auroraAlpha);
-        }
-        `;
-
-        const ctn = document.getElementById('aurora-bg');
-        const renderer = new Renderer({ alpha: true, premultipliedAlpha: true, antialias: true });
-        const gl = renderer.gl;
-        gl.clearColor(0, 0, 0, 0);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.canvas.style.backgroundColor = 'transparent';
-        ctn.appendChild(gl.canvas);
-
-        const geometry = new Triangle(gl);
-        
-        const colorStops = ['#5227FF', '#7cff67', '#5227FF'];
-        const colorStopsArray = colorStops.map(hex => {
-            const c = new Color(hex);
-            return [c[0], c[1], c[2]]; 
-        });
-
-        const program = new Program(gl, {
-            vertex: VERT,
-            fragment: FRAG,
-            uniforms: {
-                uTime: { value: 0 },
-                uAmplitude: { value: 1.0 },
-                uColorStops: { value: colorStopsArray },
-                uResolution: { value: [ctn.offsetWidth, ctn.offsetHeight] },
-                uBlend: { value: 0.5 }
-            }
-        });
-
-        const mesh = new Mesh(gl, { geometry, program });
-
-        function resize() {
-            renderer.setSize(ctn.offsetWidth, ctn.offsetHeight);
-            program.uniforms.uResolution.value = [ctn.offsetWidth, ctn.offsetHeight];
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        function update(t) {
-            requestAnimationFrame(update);
-            program.uniforms.uTime.value = t * 0.001; 
-            renderer.render({ scene: mesh });
-        }
-        requestAnimationFrame(update);
     </script>
 </body>
 </html>
