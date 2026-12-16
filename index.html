@@ -1,551 +1,84 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tabungan Kita Bersama 💕</title>
+    <title>Login - Tabungan Kita Bersama 💕</title>
     <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
 
     <div id="aurora-bg" class="aurora-container"></div>
     <div id="toast-container" class="toast-container"></div>
-    <div id="confetti-layer" class="confetti-burst hidden"></div>
 
-    <div class="portal-shell">
-        <!-- FLOATING TOPBAR -->
-        <header class="glass-panel portal-topbar">
-            <div class="portal-brand">
-                <div class="portal-brand-icon">💑</div>
-                <div>
-                    <div id="portal-brand-title" style="line-height:1.2;">Rajin Menabung Bersama Ayang</div>
-                    <div class="text-muted" style="font-size:0.74rem; font-weight:500;">Couple Savings &amp; Activity
-                        Planner</div>
-                </div>
-            </div>
+    <main class="auth-page">
+        <section class="glass-panel auth-card" id="login-section">
+            <div class="brand-pill">💑 Tabungan &amp; Janjian Kita</div>
+            <h1 class="auth-title">Login Dulu Ya Sayang 😁</h1>
+            <p class="auth-subtitle">Masukkan username dan password untuk masuk ke dashboard tabungan &amp; jadwal kegiatan.</p>
 
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span id="portal-sync-pill" class="status-badge status-demo">
-                    <span class="dot-pulse"></span> Menyinkronkan...
-                </span>
-                <button type="button" id="btn-cycle-theme" class="btn btn-ghost btn-xs" title="Ganti Tema Aurora">🎨
-                    Tema</button>
-                <div id="topbar-auth-links" class="hidden" style="display:flex; align-items:center; gap:8px;">
-                    <a href="data.html#schedule" class="btn btn-ghost btn-xs">📅 Janjian</a>
-                    <a href="data.html" class="btn btn-primary btn-xs">📊 Dashboard</a>
-                </div>
-            </div>
-        </header>
-
-        <!-- SPLIT BENTO HERO -->
-        <main class="portal-grid">
-            <!-- LEFT: LIVE COUPLE SHOWCASE -->
-            <section class="glass-panel hero-showcase">
-                <div>
-                    <div class="brand-pill" id="hero-time-greeting">✨ Selamat Datang, Sayang</div>
-                    <h1 class="hero-title">Nabung Bareng, Wujudkan Janjian Impian 💕</h1>
-                    <p class="hero-lead">
-                        Pantau progres tabungan kita secara langsung, lihat kesiapan dana untuk agenda kencan
-                        berikutnya, dan catat setoran hanya dalam hitungan detik.
-                    </p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Masukkan username" autocomplete="username" required>
                 </div>
 
-                <!-- Circular Monthly Target Ring -->
-                <div class="hero-ring-card">
-                    <div class="ring-wrap">
-                        <svg viewBox="0 0 86 86">
-                            <defs>
-                                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#a78bfa" />
-                                    <stop offset="100%" stop-color="#10b981" />
-                                </linearGradient>
-                            </defs>
-                            <circle cx="43" cy="43" r="35" fill="none" stroke="rgba(255,255,255,0.1)"
-                                stroke-width="8" />
-                            <circle id="hero-ring-circle" cx="43" cy="43" r="35" fill="none" stroke="url(#ringGrad)"
-                                stroke-width="8" stroke-linecap="round" stroke-dasharray="219.9"
-                                stroke-dashoffset="219.9" style="transition: stroke-dashoffset 0.7s ease;" />
-                        </svg>
-                        <div class="ring-center">
-                            <span id="hero-ring-pct">0%</span>
-                            <span class="text-muted" style="font-size:0.62rem; font-weight:600;">BULAN INI</span>
-                        </div>
-                    </div>
-                    <div style="flex:1; min-width:0;">
-                        <div
-                            style="font-size:0.78rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">
-                            Target Tabungan Bulanan</div>
-                        <div id="hero-month-progress" style="font-size:1.18rem; font-weight:800; margin:3px 0;">Rp 0 /
-                            Rp 1.000.000</div>
-                        <div id="hero-month-note" class="text-muted" style="font-size:0.8rem;">Memuat data dari
-                            server...</div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-icon-wrap">
+                        <input type="password" id="password" placeholder="Masukkan password" autocomplete="current-password" required>
+                        <button type="button" class="input-toggle-btn" id="btn-toggle-pass" title="Lihat/Sembunyikan Password">👁️</button>
                     </div>
                 </div>
 
-                <!-- 2 Live Stat Cards -->
-                <div class="hero-stats-mini">
-                    <div class="hero-stat-box">
-                        <div class="label">🛡️ Saldo Bersih &amp; Bebas</div>
-                        <div class="val text-emerald" id="hero-net-balance">Rp 0</div>
-                        <div class="text-muted" id="hero-free-sub" style="font-size:0.76rem; margin-top:3px;">Dana
-                            bebas: Rp 0</div>
-                    </div>
-                    <div class="hero-stat-box">
-                        <div class="label">⚡ Kekompakan &amp; Streak</div>
-                        <div class="val" id="hero-contrib-split" style="font-size:1rem; line-height:1.35;">—</div>
-                        <div class="text-muted" id="hero-streak-sub" style="font-size:0.76rem; margin-top:3px;">Streak:
-                            0 hari</div>
-                    </div>
+                <button type="submit" id="btn-login" class="btn btn-primary btn-block" style="padding:13px; margin-top:6px;">
+                    Masuk ke Dashboard
+                </button>
+
+                <div id="login-loading" class="text-muted hidden" style="text-align:center; font-size:0.84rem; margin-top:12px;">
+                    Sedang memverifikasi akun...
                 </div>
-
-                <!-- Nearest Schedule Spotlight -->
-                <div class="glass-card" style="padding:16px;">
-                    <div
-                        style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
-                        <span style="font-size:0.8rem; font-weight:700; color:#ddd6fe;">📅 Spotlight Janjian
-                            Terdekat</span>
-                        <a href="data.html#schedule" id="spotlight-schedule-link" class="hidden"
-                            style="font-size:0.78rem; color:#6ee7b7; text-decoration:none; font-weight:700;">Atur Jadwal
-                            →</a>
-                    </div>
-                    <div id="hero-schedule-spotlight" class="text-muted" style="font-size:0.84rem; line-height:1.5;">
-                        Memuat agenda kegiatan terdekat...
-                    </div>
-                </div>
-            </section>
-
-            <!-- RIGHT: LOGIN / QUICK NABUNG STUDIO -->
-            <section class="glass-panel portal-action-card">
-                <!-- LOGIN VIEW -->
-                <div id="login-section">
-                    <div class="brand-pill">🔐 Akses Pasangan</div>
-                    <h2 class="auth-title">Login Dulu Ya Sayang 😁</h2>
-                    <p class="auth-subtitle">Masuk untuk mencatat tabungan dan menyelaraskannya dengan jadwal janjian
-                        kita.</p>
-
-                    <form id="login-form">
-                        <div class="form-group">
-                            <label for="username">Username</label>
-                            <input type="text" id="username" placeholder="Masukkan username" autocomplete="username"
-                                required>
-                        </div>
-                        <div class="form-group">
-                            <label for="password">Password</label>
-                            <div class="input-icon-wrap">
-                                <input type="password" id="password" placeholder="Masukkan password"
-                                    autocomplete="current-password" required>
-                                <button type="button" class="input-toggle-btn" id="btn-toggle-pass"
-                                    title="Lihat/Sembunyikan Password">👁️</button>
-                            </div>
-                        </div>
-                        <button type="submit" id="btn-login" class="btn btn-primary btn-block"
-                            style="padding:13px;">Masuk Sekarang</button>
-                        <div id="login-loading" class="text-muted hidden"
-                            style="text-align:center; font-size:0.84rem; margin-top:10px;">
-                            Sedang memverifikasi akun...
-                        </div>
-                    </form>
-
-                    <div
-                        style="margin-top:20px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.1); text-align:center;">
-                        <span class="text-muted" style="font-size:0.8rem;">🔒 Login dengan username &amp; password untuk mengakses input tabungan, jadwal janjian, dan dashboard.</span>
-                    </div>
-                </div>
-
-                <!-- NABUNG STUDIO VIEW -->
-                <div id="nabung-section" class="hidden">
-                    <div
-                        style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
-                        <div class="brand-pill" style="margin-bottom:0;">💖 Halo, <span id="greeting-user">Sayang</span>
-                        </div>
-                        <button type="button" id="btn-logout" class="btn btn-ghost btn-xs">Ganti Akun</button>
-                    </div>
-
-                    <h2 class="auth-title" style="font-size:1.45rem;">Silahkan Isi Tabungannya 𝑀𝑦 𝑙𝑜𝑣𝑒 🌍♥️🫵🏻
-                    </h2>
-                    <p class="auth-subtitle" style="margin-bottom:16px;">Pilih nominal cepat atau ketik jumlah setoran
-                        hari ini.</p>
-
-                    <form id="nabung-form">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="tanggal">Tanggal (Otomatis)</label>
-                                <input type="date" id="tanggal" name="tanggal" readonly required>
-                            </div>
-                            <div class="form-group">
-                                <label for="nama">Nama Penabung</label>
-                                <input type="text" id="nama" name="nama" readonly required>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <div class="amount-hero-box">
-                                <div class="amount-hero-top">
-                                    <label for="jumlah" style="margin:0;">Nominal Tabungan (Rp)</label>
-                                    <span id="jumlah-preview" class="amount-hero-preview">Rp 0</span>
-                                </div>
-                                <input type="number" id="jumlah" name="jumlah" placeholder="Contoh: 50000" min="1"
-                                    required>
-                                <div class="chip-group" id="nominal-chips">
-                                    <button type="button" class="chip-btn" data-val="10000">+10rb</button>
-                                    <button type="button" class="chip-btn" data-val="20000">+20rb</button>
-                                    <button type="button" class="chip-btn" data-val="50000">+50rb</button>
-                                    <button type="button" class="chip-btn" data-val="100000">+100rb</button>
-                                    <button type="button" class="chip-btn" data-val="250000">+250rb</button>
-                                    <button type="button" class="chip-btn" data-val="500000">+500rb</button>
-                                    <button type="button" class="chip-btn" data-reset="1"
-                                        style="color:#fca5a5;">Reset</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="impact-preview" class="impact-preview-pill hidden"></div>
-
-                        <div class="form-group">
-                            <label for="linked-schedule">Niat / Hubungkan ke Janjian (Opsional)</label>
-                            <select id="linked-schedule">
-                                <option value="">💰 Tabungan Umum Bersama</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="deposit-note">Catatan Kecil (Opsional)</label>
-                            <input type="text" id="deposit-note" placeholder="Misal: Sisihan uang jajan hari ini 💕">
-                        </div>
-
-                        <button type="submit" id="btn-submit" class="btn btn-emerald btn-block" style="padding:13px;">💾
-                            Simpan Tabungan</button>
-                        <div id="nabung-loading" class="text-muted hidden"
-                            style="text-align:center; font-size:0.84rem; margin-top:8px;">
-                            Menyimpan data ke Google Sheet...
-                        </div>
-
-                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:12px;">
-                            <a href="data.html" class="btn btn-primary">📊 Lihat Dashboard</a>
-                            <a href="data.html#schedule" class="btn btn-ghost">📅 Jadwal Janjian</a>
-                        </div>
-                    </form>
-                </div>
-            </section>
-        </main>
-    </div>
+            </form>
+        </section>
+    </main>
 
     <script src="aurora.js"></script>
     <script src="shared.js"></script>
     <script>
         const {
             SCRIPT_URL,
-            CATEGORY_META,
-            todayISO,
-            formatRupiah,
-            formatShortRupiah,
-            formatDateDisplay,
-            normalizeSavingsRows,
-            computeDashboardAnalytics,
             getSessionUser,
-            setSessionUser,
-            clearSessionUser,
-            getSchedules,
-            getGoals,
-            getSettings,
-            saveSettings,
-            getCachedSavings,
-            setCachedSavings,
-            saveDepositMeta,
-            escapeHTML
+            setSessionUser
         } = window.AppShared;
 
-        const THEME_ORDER = ['violetMint', 'sunsetLove', 'oceanDream', 'midnightRose'];
+        // Jika sudah login, langsung arahkan ke dashboard
+        if (getSessionUser()) {
+            window.location.replace('data.html');
+        }
 
-        const loginSection = document.getElementById('login-section');
-        const nabungSection = document.getElementById('nabung-section');
         const loginForm = document.getElementById('login-form');
-        const nabungForm = document.getElementById('nabung-form');
-        const inputNama = document.getElementById('nama');
-        const inputTanggal = document.getElementById('tanggal');
-        const inputJumlah = document.getElementById('jumlah');
-        const jumlahPreview = document.getElementById('jumlah-preview');
-        const linkedScheduleSelect = document.getElementById('linked-schedule');
-        const depositNoteInput = document.getElementById('deposit-note');
-        const greetingUser = document.getElementById('greeting-user');
-        const impactPreview = document.getElementById('impact-preview');
-        const topbarAuthLinks = document.getElementById('topbar-auth-links');
-        const spotlightScheduleLink = document.getElementById('spotlight-schedule-link');
-
         const btnLogin = document.getElementById('btn-login');
         const loginLoading = document.getElementById('login-loading');
-        const btnSubmit = document.getElementById('btn-submit');
-        const nabungLoading = document.getElementById('nabung-loading');
-
-        let latestAnalytics = null;
+        const passInput = document.getElementById('password');
 
         function showToast(msg, type = 'info') {
             const ctn = document.getElementById('toast-container');
+            if (!ctn) return;
             const t = document.createElement('div');
             t.className = `toast ${type}`;
             t.textContent = msg;
             ctn.appendChild(t);
-            setTimeout(() => t.remove(), 3600);
+            setTimeout(() => t.remove(), 3500);
         }
 
-        function launchConfetti() {
-            const layer = document.getElementById('confetti-layer');
-            if (!layer) return;
-            layer.innerHTML = '';
-            layer.classList.remove('hidden');
-            const colors = ['#a78bfa', '#34d399', '#f472b6', '#fbbf24', '#38bdf8'];
-            for (let i = 0; i < 36; i++) {
-                const piece = document.createElement('span');
-                piece.className = 'confetti-piece';
-                piece.style.left = `${10 + Math.random() * 80}%`;
-                piece.style.top = `${15 + Math.random() * 25}%`;
-                piece.style.background = colors[i % colors.length];
-                piece.style.animationDelay = `${Math.random() * 0.25}s`;
-                layer.appendChild(piece);
-            }
-            setTimeout(() => {
-                layer.classList.add('hidden');
-                layer.innerHTML = '';
-            }, 1600);
-        }
-
-        function setTimeGreeting() {
-            const h = new Date().getHours();
-            let greet = 'Selamat Malam';
-            if (h >= 4 && h < 11) greet = 'Selamat Pagi';
-            else if (h >= 11 && h < 15) greet = 'Selamat Siang';
-            else if (h >= 15 && h < 19) greet = 'Selamat Sore';
-
-            const user = getSessionUser();
-            const el = document.getElementById('hero-time-greeting');
-            if (el) {
-                el.textContent = `✨ ${greet}, ${user || 'Sayang'}`;
-            }
-        }
-
-        function renderHeroPulse(rawArray, statusMode) {
-            const settings = getSettings();
-            document.getElementById('portal-brand-title').textContent = settings.coupleTitle || 'Rajin Menabung Bersama Ayang';
-
-            const rows = normalizeSavingsRows(rawArray || []);
-            const a = computeDashboardAnalytics(rows, getSchedules(), getGoals(), settings);
-            latestAnalytics = a;
-
-            // Sync pill
-            const pill = document.getElementById('portal-sync-pill');
-            if (statusMode === 'online') {
-                pill.className = 'status-badge status-online';
-                pill.innerHTML = '<span class="dot-pulse"></span> Live Server';
-            } else if (statusMode === 'cache') {
-                pill.className = 'status-badge status-offline';
-                pill.innerHTML = '<span class="dot-pulse"></span> Data Cache';
-            } else {
-                pill.className = 'status-badge status-demo';
-                pill.innerHTML = '<span class="dot-pulse"></span> Menyinkronkan...';
-            }
-
-            // Progress ring
-            const circumference = 219.9;
-            const offset = circumference - (circumference * a.monthlyTargetPct) / 100;
-            document.getElementById('hero-ring-circle').style.strokeDashoffset = String(offset);
-            document.getElementById('hero-ring-pct').textContent = `${a.monthlyTargetPct}%`;
-            document.getElementById('hero-month-progress').textContent = `${formatShortRupiah(a.thisMonthSavings)} / ${formatShortRupiah(a.monthlyTarget)}`;
-
-            const remainMonth = Math.max(0, a.monthlyTarget - a.thisMonthSavings);
-            document.getElementById('hero-month-note').textContent = remainMonth === 0
-                ? 'Target bulan ini sudah tercapai! 🏆'
-                : `Kurang ${formatRupiah(remainMonth)} lagi untuk capai target bulan ini.`;
-
-            // Mini stats
-            document.getElementById('hero-net-balance').textContent = formatRupiah(a.netBalance);
-            document.getElementById('hero-free-sub').textContent = `Dana bebas: ${formatRupiah(a.freeBalance)}`;
-
-            const contribStr = a.contributors.length
-                ? a.contributors.slice(0, 2).map(c => `${escapeHTML(c.nama)} ${c.pct}%`).join(' • ')
-                : 'Belum ada setoran';
-            document.getElementById('hero-contrib-split').innerHTML = contribStr;
-            document.getElementById('hero-streak-sub').textContent = `Streak: ${a.streakDays} hari • ${a.txCount}x setor`;
-
-            // Spotlight schedule
-            const spot = document.getElementById('hero-schedule-spotlight');
-            if (!a.nextEvent) {
-                spot.innerHTML = getSessionUser()
-                    ? `Belum ada jadwal janjian terdekat. Yuk rencanakan kegiatan seru bersama di <a href="data.html#schedule" style="color:#a78bfa;">Jadwal Janjian</a>!`
-                    : `Belum ada jadwal janjian terdekat. Login terlebih dahulu untuk membuat dan mengelola jadwal janjian bersama.`;
-            } else {
-                const ev = a.nextEvent;
-                const cat = CATEGORY_META[ev.category] || CATEGORY_META.lainnya;
-                const statusBadge = ev.fundingMode === 'free'
-                    ? '<span class="pill pill-ready">✨ Quality Time</span>'
-                    : (ev.isReady
-                        ? '<span class="pill pill-ready">💚 Dana Siap 100%</span>'
-                        : `<span class="pill pill-short">⏳ Kurang ${formatShortRupiah(ev.shortfall)}</span>`);
-
-                spot.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                        <strong style="color:#fff; font-size:0.95rem;">${cat.icon} ${escapeHTML(ev.title)}</strong>
-                        <div style="display:flex; gap:6px; align-items:center;">
-                            <span class="pill pill-cat">${escapeHTML(ev.countdownLabel)}</span>
-                            ${statusBadge}
-                        </div>
-                    </div>
-                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">
-                        🗓️ ${formatDateDisplay(ev.date)} • ⏰ ${escapeHTML(ev.startTime || '19:00')} • 📍 ${escapeHTML(ev.location || 'Menyusul')}
-                    </div>
-                    ${ev.fundingMode !== 'free' && ev.budget > 0 ? `
-                        <div class="progress-track">
-                            <div class="progress-fill ${ev.isReady ? '' : 'warn'}" style="width:${ev.pct}%;"></div>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.74rem; margin-top:5px; color:var(--text-secondary);">
-                            <span>Alokasi: ${formatRupiah(ev.allocated)}</span>
-                            <span>Target: ${formatRupiah(ev.budget)} (${ev.pct}%)</span>
-                        </div>
-                    ` : ''}
-                `;
-            }
-
-            updateImpactPreview();
-        }
-
-        async function syncLiveHeroData() {
-            const cached = getCachedSavings();
-            if (cached.rows && cached.rows.length > 0) {
-                renderHeroPulse(cached.rows, 'cache');
-            } else {
-                renderHeroPulse([], 'loading');
-            }
-
-            try {
-                const res = await fetch(`${SCRIPT_URL}?action=getData`);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                if (Array.isArray(data)) {
-                    setCachedSavings(data);
-                    renderHeroPulse(data, 'online');
-                }
-            } catch (err) {
-                console.warn('Background sync on index.html failed:', err);
-                renderHeroPulse(cached.rows || [], 'cache');
-            }
-        }
-
-        function populateScheduleOptions() {
-            const schedules = getSchedules().filter(s => s.status !== 'completed');
-            linkedScheduleSelect.innerHTML = '<option value="">💰 Tabungan Umum Bersama</option>';
-            schedules
-                .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
-                .forEach(s => {
-                    const opt = document.createElement('option');
-                    opt.value = s.id;
-                    const budgetStr = s.fundingMode === 'free' ? 'Gratis' : formatRupiah(s.budget || 0);
-                    opt.textContent = `📅 ${s.title} (${formatDateDisplay(s.date)} • ${budgetStr})`;
-                    linkedScheduleSelect.appendChild(opt);
-                });
-        }
-
-        function updateImpactPreview() {
-            const nominal = Number(inputJumlah.value) || 0;
-            if (nominal <= 0 || !latestAnalytics) {
-                impactPreview.classList.add('hidden');
-                return;
-            }
-
-            const newNet = latestAnalytics.netBalance + nominal;
-            const targetId = linkedScheduleSelect.value;
-            const targetEv = targetId
-                ? latestAnalytics.alignedPlanned.find(s => s.id === targetId)
-                : latestAnalytics.alignedPlanned.find(s => !s.isReady && s.fundingMode !== 'free');
-
-            if (targetEv && targetEv.fundingMode !== 'free' && targetEv.budget > 0) {
-                const newAlloc = Math.min(targetEv.budget, targetEv.allocated + nominal);
-                const newPct = Math.min(100, Math.round((newAlloc / targetEv.budget) * 100));
-                const msg = newAlloc >= targetEv.budget
-                    ? `✨ Keren! Setoran ${formatRupiah(nominal)} membuat janjian <strong>${escapeHTML(targetEv.title)}</strong> langsung <strong>100% SIAP</strong>! 🎉`
-                    : `📈 Setoran ini menaikkan kesiapan <strong>${escapeHTML(targetEv.title)}</strong> dari <strong>${targetEv.pct}% → ${newPct}%</strong> (sisa kurang ${formatRupiah(targetEv.budget - newAlloc)}).`;
-                impactPreview.innerHTML = msg;
-            } else {
-                impactPreview.innerHTML = `✨ Setelah setoran ini, saldo bersih tabungan kita menjadi <strong>${formatRupiah(newNet)}</strong>!`;
-            }
-            impactPreview.classList.remove('hidden');
-        }
-
-        function enterNabungView(username) {
-            loginSection.classList.add('hidden');
-            nabungSection.classList.remove('hidden');
-            topbarAuthLinks?.classList.remove('hidden');
-            spotlightScheduleLink?.classList.remove('hidden');
-            inputNama.value = username;
-            greetingUser.textContent = username;
-            inputTanggal.value = todayISO();
-            setTimeGreeting();
-            populateScheduleOptions();
-            updateImpactPreview();
-            if (latestAnalytics) {
-                const cached = getCachedSavings();
-                renderHeroPulse(cached.rows || [], document.getElementById('portal-sync-pill')?.classList.contains('status-online') ? 'online' : 'cache');
-            }
-        }
-
-        // Password toggle
         document.getElementById('btn-toggle-pass').addEventListener('click', () => {
-            const passInput = document.getElementById('password');
-            const isHidden = passInput.type === 'password';
-            passInput.type = isHidden ? 'text' : 'password';
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
         });
 
-        // Theme cycler
-        document.getElementById('btn-cycle-theme').addEventListener('click', () => {
-            const current = getSettings().auroraTheme || 'violetMint';
-            const next = THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length];
-            saveSettings({ auroraTheme: next });
-            if (typeof window.setAuroraTheme === 'function') {
-                window.setAuroraTheme(next);
-            }
-            showToast(`Tema Aurora diganti ke ${next} 🎨`, 'info');
-        });
-
-        // Nominal chips
-        document.getElementById('nominal-chips').addEventListener('click', (e) => {
-            const btn = e.target.closest('.chip-btn');
-            if (!btn) return;
-            if (btn.dataset.reset) {
-                inputJumlah.value = '';
-            } else {
-                const addVal = Number(btn.dataset.val) || 0;
-                inputJumlah.value = (Number(inputJumlah.value) || 0) + addVal;
-            }
-            jumlahPreview.textContent = formatRupiah(Number(inputJumlah.value) || 0);
-            updateImpactPreview();
-        });
-
-        inputJumlah.addEventListener('input', () => {
-            jumlahPreview.textContent = formatRupiah(Number(inputJumlah.value) || 0);
-            updateImpactPreview();
-        });
-
-        linkedScheduleSelect.addEventListener('change', updateImpactPreview);
-
-        // Logout
-        document.getElementById('btn-logout').addEventListener('click', () => {
-            clearSessionUser();
-            nabungSection.classList.add('hidden');
-            loginSection.classList.remove('hidden');
-            topbarAuthLinks?.classList.add('hidden');
-            spotlightScheduleLink?.classList.add('hidden');
-            document.getElementById('password').value = '';
-            setTimeGreeting();
-            const cached = getCachedSavings();
-            renderHeroPulse(cached.rows || [], document.getElementById('portal-sync-pill')?.classList.contains('status-online') ? 'online' : 'cache');
-            showToast('Berhasil keluar. Silakan login kembali.', 'info');
-        });
-
-        // Login submit
         loginForm.addEventListener('submit', function (e) {
             e.preventDefault();
             const user = document.getElementById('username').value.trim();
-            const pass = document.getElementById('password').value;
+            const pass = passInput.value;
 
             btnLogin.disabled = true;
             btnLogin.innerHTML = '<div class="spinner"></div> Memverifikasi...';
@@ -559,94 +92,26 @@
             fetch(SCRIPT_URL, { method: 'POST', body: loginData })
                 .then(response => response.text())
                 .then(result => {
-                    btnLogin.disabled = false;
-                    btnLogin.innerHTML = 'Masuk Sekarang';
-                    loginLoading.classList.add('hidden');
-
                     if (result.trim() === 'Login_Success') {
                         setSessionUser(user);
-                        enterNabungView(user);
-                        showToast(`Selamat datang kembali, ${user}! 💕`, 'success');
-                    } else {
-                        showToast('Username atau Password salah!', 'error');
+                        showToast(`Login berhasil! Mengarahkan ke dashboard... 💕`, 'success');
+                        window.location.href = 'data.html';
+                        return;
                     }
+
+                    btnLogin.disabled = false;
+                    btnLogin.innerHTML = 'Masuk ke Dashboard';
+                    loginLoading.classList.add('hidden');
+                    showToast('Username atau Password salah!', 'error');
                 })
                 .catch(error => {
                     btnLogin.disabled = false;
-                    btnLogin.innerHTML = 'Masuk Sekarang';
+                    btnLogin.innerHTML = 'Masuk ke Dashboard';
                     loginLoading.classList.add('hidden');
                     console.error('Error saat login:', error);
                     showToast('Gagal menghubungi server. Pastikan koneksi lancar.', 'error');
                 });
         });
-
-        // Nabung submit
-        nabungForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            const nominal = Number(inputJumlah.value) || 0;
-            if (nominal <= 0) {
-                showToast('Masukkan nominal tabungan yang valid.', 'error');
-                return;
-            }
-
-            btnSubmit.disabled = true;
-            btnSubmit.innerHTML = '<div class="spinner"></div> Menyimpan...';
-            nabungLoading.classList.remove('hidden');
-
-            const formData = new FormData(nabungForm);
-            formData.append('action', 'saveData');
-
-            const chosenScheduleId = linkedScheduleSelect.value;
-            const noteText = depositNoteInput.value.trim();
-            const chosenScheduleTitle = chosenScheduleId
-                ? (linkedScheduleSelect.options[linkedScheduleSelect.selectedIndex]?.textContent || '')
-                : '';
-
-            fetch(SCRIPT_URL, { method: 'POST', body: formData })
-                .then(() => {
-                    if (noteText || chosenScheduleId) {
-                        const combinedNote = [
-                            chosenScheduleTitle ? `Untuk: ${chosenScheduleTitle.replace(/^📅\s*/, '')}` : '',
-                            noteText
-                        ].filter(Boolean).join(' • ');
-                        saveDepositMeta(inputTanggal.value, inputNama.value, nominal, {
-                            scheduleId: chosenScheduleId,
-                            note: combinedNote
-                        });
-                    }
-
-                    launchConfetti();
-                    showToast(`Yay! Tabungan ${formatRupiah(nominal)} berhasil dicatat! 🎉`, 'success');
-                    inputJumlah.value = '';
-                    depositNoteInput.value = '';
-                    jumlahPreview.textContent = 'Rp 0';
-                    updateImpactPreview();
-
-                    btnSubmit.disabled = false;
-                    btnSubmit.innerHTML = '💾 Simpan Tabungan';
-                    nabungLoading.classList.add('hidden');
-
-                    // Refresh live showcase data immediately
-                    syncLiveHeroData();
-                })
-                .catch(error => {
-                    console.error('Error saat simpan:', error);
-                    showToast('Gagal menyimpan data ke server.', 'error');
-                    btnSubmit.disabled = false;
-                    btnSubmit.innerHTML = '💾 Simpan Tabungan';
-                    nabungLoading.classList.add('hidden');
-                });
-        });
-
-        // Initialize
-        setTimeGreeting();
-        const existingUser = getSessionUser();
-        if (existingUser) {
-            enterNabungView(existingUser);
-        }
-        syncLiveHeroData();
     </script>
 </body>
-
 </html>
